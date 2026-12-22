@@ -1,0 +1,5 @@
+Subtotal = موجودہ بل 
+Previous loan = سابقہ قرض 
+Grand total = ٹوٹل رقم 
+Paid Amount = وصول رقم 
+Remaining loan = ٹوٹل بقایا

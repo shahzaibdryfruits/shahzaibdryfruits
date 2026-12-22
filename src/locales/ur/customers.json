@@ -1,0 +1,22 @@
+{
+  "customerName": "کسٹمر کا نام",
+  "customerPhone": "کسٹمر فون",
+  "customerId": "کسٹمر آئی ڈی",
+  "searchCustomerByName": "نام سے کسٹمر تلاش کریں...",
+  "matchingCustomers": "متعدد کسٹمر — ID سے منتخب کریں",
+  "selectedCustomer": "منتخب شدہ کسٹمر",
+  "selectCustomerHint": "فہرست سے کسٹمر منتخب کریں",
+  "newCustomerHint": "واک ان کے لیے خالی رکھیں، یا نئے کسٹمر کی تفصیلات درج کریں۔",
+  "walkInOptional": "واک ان کے لیے اختیاری",
+  "noCustomersYet": "ابھی کوئی کسٹمر موجود نہیں",
+  "addCustomer": "کسٹمر شامل کریں",
+  "editCustomer": "کسٹمر ترمیم",
+  "deleteCustomer": "کسٹمر حذف",
+  "customerRecords": "کسٹمر ریکارڈ",
+  "noCustomerFound": "اس آئی ڈی سے کوئی کسٹمر نہیں ملا",
+  "searchCustomer": "کسٹمر آئی ڈی سے تلاش کریں...",
+  "customerAddedSuccess": "کسٹمر کامیابی سے شامل ہویا",
+  "location": "مقام",
+  "existingCustomer": "موجودہ کسٹمر",
+  "newCustomer": "نیا کسٹمر"
+}

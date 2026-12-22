@@ -1,0 +1,20 @@
+{
+  "totalProducts": "کل مصنوعات",
+  "dailyRevenue": "یومیہ آمدنی",
+  "monthlyRevenue": "ماہانہ آمدنی",
+  "yearlyRevenue": "سالانہ آمدنی",
+  "totalLoan": "کل قرض رقم",
+  "revenueOverview": "آمدنی کا جائزہ",
+  "productStatistics": "مصنوعات اعداد",
+  "outstanding": "بقایا قرضے",
+  "outOfStockItems": "ختم شدہ اشیاء",
+  "lowStockAlert": "کم اسٹاک انتباہ",
+  "todaysSales": "آج کی فروخت",
+  "billsGenerated": "بلز جنریٹ",
+  "pendingLoans": "زیر التوا قرضے",
+  "availableProducts": "دستیاب مصنوعات",
+  "readyToStart": "شروع کرنے کی تیاری!",
+  "noSalesData": "ابھی کوئی فروخت کا ڈیٹا نہیں ہے۔",
+  "sixMonthView": "6 ماہ کا جائزہ",
+  "revenueSummary": "آمدنی خلاصہ"
+}

@@ -1,0 +1,38 @@
+{
+  "name": "shahzaib-dry-fruits-pos",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "node ./node_modules/vite/bin/vite.js build",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.mjs",
+    "test:whatsapp": "npm --prefix functions/whatsapp test",
+    "whatsapp:gateway": "npm --prefix whatsapp-gateway start",
+    "whatsapp:pair": "npm --prefix whatsapp-gateway run pair",
+    "test:whatsapp:qr": "npm --prefix whatsapp-gateway test",
+    "whatsapp:check": "npm --prefix whatsapp-gateway run check:access"
+  },
+  "dependencies": {
+    "firebase": "^11.10.0",
+    "html2canvas": "^1.4.1",
+    "i18next": "^26.3.1",
+    "jspdf": "^4.2.1",
+    "lucide-react": "0.487.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-i18next": "^17.0.8",
+    "react-router": "7.13.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.1.12",
+    "@vitejs/plugin-react": "4.7.0",
+    "tailwindcss": "4.1.12",
+    "vite": "^6.4.3",
+    "vite-plugin-pwa": "^1.3.0"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "shop-whatsapp-qr-gateway",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "pair": "node --env-file-if-exists=.env pair.js",
+    "test": "node --test tests/*.test.mjs",
+    "check:access": "node --env-file-if-exists=.env check-access.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.5.0",
+    "qrcode": "^1.5.4",
+    "whatsapp-web.js": "1.34.7"
+  },
+  "overrides": {
+    "puppeteer": "25.16.0"
+  }
+}

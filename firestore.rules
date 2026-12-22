@@ -1,0 +1,140 @@
+rules_version = '2';
+
+// Security rules for the grocery POS.
+//
+// The POS browser talks to Firestore directly, so these rules protect its
+// operational data. The WhatsApp worker uses the Admin SDK and writes delivery
+// state through IAM; client writes to delivery documents are prohibited. The Firebase apiKey in src/app/firebase.js is
+// public by design and identifies the project to anyone who views the bundle —
+// nothing here should rely on it being secret.
+//
+// The Apps Script backup is unaffected by this file. It authenticates with a
+// Google account holding a Firestore IAM role, and IAM access bypasses rules
+// entirely, so archiving and purging keep working no matter how strict these get.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Identity ──────────────────────────────────────────────────────────
+    // get()/exists() inside a rule are NOT themselves subject to rules, so
+    // these lookups work even though the collections they read are locked
+    // down below. Repeated lookups of the same doc are cached per request.
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function employeeDoc() {
+      return get(/databases/$(database)/documents/employees/$(request.auth.uid)).data;
+    }
+
+    // Mirrors resolveUserRole() in src/app/services/authService.js: a soft
+    // deleted or deactivated employee keeps their Firestore doc (and their
+    // Firebase Auth login) until the 60 day purge, so both flags have to be
+    // rejected here too or a sacked employee keeps full till access.
+    // .get(key, default) is used rather than dot access because these fields
+    // are absent on a normal active employee, and dot access on a missing
+    // field is an error that would deny the whole request.
+    function isActiveEmployee() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/employees/$(request.auth.uid))
+        && employeeDoc().get('status', 'active') != 'inactive'
+        && employeeDoc().get('deletedAt', null) == null;
+    }
+
+    function isStaff() {
+      return isAdmin() || isActiveEmployee();
+    }
+
+    // ── Accounts ──────────────────────────────────────────────────────────
+
+    // Role resolution reads admins/{uid} for every signed in user, including
+    // employees, where it is expected to miss. Reading your own (absent) doc
+    // is allowed so that miss is a clean null instead of a permission error.
+    // Admin docs are created by hand in the Firebase console, never by the app.
+    match /admins/{uid} {
+      allow get: if isSignedIn() && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
+    // AppContext subscribes to the whole collection for every signed in user,
+    // so staff-wide read is what the app currently needs. See the note in the
+    // handover about the plaintext `password` field this exposes.
+    // Self-read is kept separate so a deleted employee can still load their own
+    // doc, see deletedAt, and be signed out by resolveUserRole.
+    match /employees/{uid} {
+      allow get: if isSignedIn() && (request.auth.uid == uid || isStaff());
+      allow list: if isStaff();
+      allow write: if isAdmin();
+    }
+
+    // ── Store settings ────────────────────────────────────────────────────
+    // Everyone reads them (AppContext), only an admin changes them.
+    match /settings/{doc=**} {
+      allow read: if isStaff();
+      allow write: if isAdmin();
+    }
+
+    // ── Operational data ──────────────────────────────────────────────────
+    // Any active staff member can read and write. {doc=**} also covers the
+    // repayments/ and borrowings/ subcollections under borrowedLoans.
+    // Deletes stay open on purpose: the app never hard deletes, it stamps
+    // deletedAt, and the Apps Script does the real removal out of band.
+    match /customers/{doc=**}     { allow read, write: if isStaff(); }
+    match /products/{doc=**}      { allow read, write: if isStaff(); }
+    match /receipts/{doc=**}      { allow read, write: if isStaff(); }
+    match /returns/{doc=**}       { allow read, write: if isStaff(); }
+    match /borrowedLoans/{doc=**} { allow read, write: if isStaff(); }
+    match /storeExpenses/{doc=**} { allow read, write: if isStaff(); }
+    match /stockHistory/{doc=**}  { allow read, write: if isStaff(); }
+    match /inventoryLogs/{doc=**} { allow read, write: if isStaff(); }
+    match /locations/{doc=**}     { allow read, write: if isStaff(); }
+    match /counters/{doc=**}      { allow read, write: if isStaff(); }
+    match /ledger/{doc=**}        { allow read, write: if isStaff(); }
+    match /salesDaily/{doc=**}    { allow read, write: if isStaff(); }
+    match /salesMonthly/{doc=**}  { allow read, write: if isStaff(); }
+    match /salesYearly/{doc=**}   { allow read, write: if isStaff(); }
+
+    // Delivery state is written only by the WhatsApp worker / signed webhook.
+    match /whatsappDeliveries/{receiptId}/requests/{requestId} {
+      allow read: if isStaff();
+      allow write: if false;
+    }
+
+    // Staff can only enqueue the exact QR request on the bill committed in
+    // this batch. Queue processing, delivery state and message indexes are
+    // server-only. No arbitrary phone number, text or PDF can be enqueued.
+    match /whatsappQueue/{queueId} {
+      function matchesBill() {
+        let data = request.resource.data;
+        let bill = getAfter(/databases/$(database)/documents/receipts/$(data.receiptId)).data;
+        return bill.whatsappRequest.provider == 'qr'
+          && bill.whatsappRequest.id == data.requestId
+          && bill.whatsappRequest.recipient == bill.whatsappConsentPhone
+          && bill.whatsappRequest.consentPhone == bill.whatsappConsentPhone;
+      }
+      allow create: if isStaff()
+        && request.resource.data.keys().hasOnly(['receiptId', 'requestId', 'state', 'createdAt'])
+        && request.resource.data.receiptId is string
+        && request.resource.data.requestId is string
+        && queueId == request.resource.data.receiptId + '_' + request.resource.data.requestId
+        && request.resource.data.state == 'pending'
+        && request.resource.data.createdAt == request.time
+        && matchesBill();
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // ── Everything else ───────────────────────────────────────────────────
+    // Default deny. A new collection added later is locked until it gets an
+    // explicit rule above, which is the failure direction you want.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

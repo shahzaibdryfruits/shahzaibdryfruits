@@ -1,0 +1,17 @@
+{
+  "name": "نام",
+  "role": "کردار",
+  "email": "ای میل",
+  "phone": "فون",
+  "addEmployee": "ملازم شامل",
+  "editEmployee": "ملازم ترمیم",
+  "deleteEmployee": "ملازم حذف",
+  "employeeName": "ملازم کا نام",
+  "employeeId": "ملازم آئی ڈی",
+  "employeePassword": "ملازم پاس ورڈ",
+  "updatePassword": "پاس ورڈ اپ ڈیٹ",
+  "currentPassword": "موجودہ پاس ورڈ",
+  "newPassword": "نیا پاس ورڈ",
+  "employeeAddedSuccess": "ملازم کامیابی سے شامل ہویا",
+  "employeeUpdatedSuccess": "ملازم کامیابی سے اپ ڈیٹ ہویا"
+}

@@ -1,0 +1,20 @@
+{
+  "dashboard": "Dashboard",
+  "products": "Products",
+  "inventory": "Inventory",
+  "loans": "Loans",
+  "borrowedLoans": "Borrowed Loans",
+  "storeExpenses": "Expenses & Cash",
+  "reports": "Reports",
+  "employees": "Employees",
+  "settings": "Settings",
+  "posBilling": "POS Billing",
+  "customerHistory": "Customer History",
+  "customerList": "Customer List",
+  "receipts": "Receipts",
+  "returns": "Returns",
+  "inventoryManagement": "Inventory Management",
+  "adminPanel": "Admin Panel",
+  "employeePanel": "Employee Panel",
+  "recycleBin": "Recycle Bin"
+}

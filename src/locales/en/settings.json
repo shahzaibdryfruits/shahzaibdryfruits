@@ -1,0 +1,19 @@
+{
+  "language": "Language",
+  "english": "English",
+  "urdu": "Urdu",
+  "storeInfo": "Store Information",
+  "printerSettings": "Printer Settings",
+  "theme": "Theme",
+  "storeName": "Store Name",
+  "storeAddress": "Store Address",
+  "storePhone": "Store Phone",
+  "saveChanges": "Save Changes",
+  "printSettings": "Print Settings",
+  "paperSize": "Paper Size",
+  "receiptFooter": "Receipt Footer",
+  "receiptHeader": "Receipt Header",
+  "rtlEnabled": "RTL layout is enabled for Urdu. The interface will display right-to-left.",
+  "firebaseConnected": "Firebase connected. Data is syncing with Firestore.",
+  "savedSuccess": "Settings Saved!"
+}

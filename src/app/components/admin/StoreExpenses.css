@@ -1,0 +1,152 @@
+.expense-page {
+  overflow-wrap: break-word;
+}
+
+.expense-transaction {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) 2.75rem;
+  grid-template-areas: "icon description remove" ". amount .";
+  align-items: start;
+  gap: 0.75rem;
+}
+
+.expense-transaction-icon { grid-area: icon; }
+.expense-transaction-description { grid-area: description; }
+.expense-transaction-amount { grid-area: amount; }
+.expense-transaction-remove { grid-area: remove; }
+
+.expense-dialog {
+  position: fixed;
+  inset: var(--expense-viewport-top, 0px) 0 auto;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: var(--expense-viewport-height, 100dvh);
+  max-block-size: var(--expense-viewport-height, 100dvh);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: white;
+  color: var(--color-gray-900);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 0.2);
+}
+
+.expense-dialog::backdrop {
+  background: rgb(12 10 9 / 0.55);
+  backdrop-filter: blur(4px);
+}
+
+.expense-dialog-layout {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  block-size: 100%;
+  max-block-size: inherit;
+}
+
+.expense-dialog-scroll {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  min-inline-size: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  padding: 1rem;
+  scroll-padding-block: 1rem;
+}
+
+.expense-dialog-footer {
+  padding: 0.875rem 1rem calc(0.875rem + env(safe-area-inset-bottom, 0px));
+}
+
+.expense-dialog input[type="date"] {
+  appearance: none;
+  min-inline-size: 0;
+}
+
+.expense-entry-head { display: none; }
+
+.expense-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "number remove" "description description" "category amount";
+  align-items: start;
+  gap: 0.875rem 0.75rem;
+  padding: 0.875rem;
+  border: 1px solid var(--color-gray-200);
+  border-radius: 1rem;
+  background: var(--color-gray-50);
+}
+
+.expense-entry-number { grid-area: number; align-self: center; }
+.expense-entry-label { grid-area: description; }
+.expense-entry-category { grid-area: category; }
+.expense-entry-amount { grid-area: amount; }
+.expense-entry-remove { grid-area: remove; justify-self: end; margin-block: -0.5rem; margin-inline-end: -0.5rem; }
+
+.expense-dialog--compact {
+  inset: 0;
+  inline-size: calc(100% - 2rem);
+  max-inline-size: 28rem;
+  block-size: fit-content;
+  max-block-size: calc(var(--expense-viewport-height, 100dvh) - 2rem);
+  margin: auto;
+  border-radius: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .expense-transaction {
+    grid-template-columns: 2.5rem minmax(0, 1fr) minmax(8rem, 12rem) 2.75rem;
+    grid-template-areas: "icon description amount remove";
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .expense-transaction-amount { text-align: end; }
+
+  .expense-dialog:not(.expense-dialog--compact) {
+    inset: var(--expense-viewport-top, 0px) 0 auto;
+    inline-size: calc(100% - 3rem);
+    max-inline-size: 60rem;
+    block-size: fit-content;
+    max-block-size: calc(var(--expense-viewport-height, 100dvh) - 3rem);
+    margin: 1.5rem auto;
+    border-radius: 1.5rem;
+  }
+
+  .expense-dialog-scroll { padding: 1.5rem; }
+  .expense-dialog-footer { padding-inline: 1.5rem; }
+}
+
+@media (min-width: 768px) {
+  .expense-entry-head,
+  .expense-entry {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr) 9rem 9rem 2.75rem;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .expense-entry-head {
+    position: sticky;
+    top: -1.5rem;
+    z-index: 1;
+    padding: 0.75rem 0.875rem;
+    background: white;
+    color: var(--color-gray-600);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .expense-entry { grid-template-areas: "number description category amount remove"; }
+  .expense-entry-remove { margin: 0; }
+}
+
+@media (max-height: 540px) and (min-width: 640px) {
+  .expense-dialog:not(.expense-dialog--compact) {
+    max-block-size: var(--expense-viewport-height, 100dvh);
+    margin-block: 0;
+    border-radius: 0;
+  }
+}

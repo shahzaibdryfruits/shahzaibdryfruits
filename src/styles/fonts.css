@@ -1,0 +1,17 @@
+@font-face {
+  font-family: 'Shop Arabic';
+  src: url('/fonts/NotoSansArabic-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: 'Outfit', 'Shop Arabic', system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html, body { font-family: var(--font-sans); }
+  button, input, select, textarea { font-family: inherit; }
+  html[lang="ur"] { line-height: 1.7; }
+}

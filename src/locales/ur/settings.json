@@ -1,0 +1,19 @@
+{
+  "language": "زبان",
+  "english": "English",
+  "urdu": "اردو",
+  "storeInfo": "دکان کی معلومات",
+  "printerSettings": "پرنٹر سیٹنگز",
+  "theme": "تھیم",
+  "storeName": "دکان کا نام",
+  "storeAddress": "دکان کا پتہ",
+  "storePhone": "دکان کا فون",
+  "saveChanges": "تبدیلیاں محفوظ",
+  "printSettings": "پرنٹ سیٹنگز",
+  "paperSize": "کاغذ سائز",
+  "receiptFooter": "رسید فوٹر",
+  "receiptHeader": "رسید ہیڈر",
+  "rtlEnabled": "اردو کے لیے RTL لے آؤٹ فعال ہے۔",
+  "firebaseConnected": "Firebase منسلک ہے۔ ڈیٹا سنک ہو رہا ہے۔",
+  "savedSuccess": "محفوظ!"
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Name",
+  "role": "Role",
+  "email": "Email",
+  "phone": "Phone",
+  "addEmployee": "Add Employee",
+  "editEmployee": "Edit Employee",
+  "deleteEmployee": "Delete Employee",
+  "employeeName": "Employee Name",
+  "employeeId": "Employee ID",
+  "employeePassword": "Employee Password",
+  "updatePassword": "Update Password",
+  "currentPassword": "Current Password",
+  "newPassword": "New Password",
+  "employeeAddedSuccess": "Employee added successfully",
+  "employeeUpdatedSuccess": "Employee updated successfully"
+}

@@ -1,0 +1,7 @@
+@import './fonts.css';
+@import './tailwind.css';
+@import './theme.css';
+/* Last, so its @theme ramps override Tailwind's defaults and its :root token
+   values win over theme.css. This is the single file that owns the colour
+   scheme — see the comment at its top. */
+@import './palette.css';

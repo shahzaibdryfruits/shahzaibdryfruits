@@ -1,0 +1,20 @@
+{
+  "dashboard": "ڈیش بورڈ",
+  "products": "مصنوعات",
+  "inventory": "انوینٹری",
+  "loans": "قرضے",
+  "borrowedLoans": "لیے گئے قرضے",
+  "storeExpenses": "اخراجات اور نقدی",
+  "reports": "رپورٹس",
+  "employees": "ملازمین",
+  "settings": "ترتیبات",
+  "posBilling": "پی او ایس بلنگ",
+  "customerHistory": "کسٹمر ہسٹری",
+  "customerList": "کسٹمر فہرست",
+  "receipts": "رسیدیں",
+  "returns": "واپسی",
+  "inventoryManagement": "انوینٹری مینجمنٹ",
+  "adminPanel": "ایڈمن پینل",
+  "employeePanel": "ملازم پینل",
+  "recycleBin": "ری سائیکل بن"
+}

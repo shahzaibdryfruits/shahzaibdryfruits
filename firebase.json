@@ -1,0 +1,22 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "functions": [
+    {
+      "source": "functions/whatsapp",
+      "codebase": "whatsapp",
+      "runtime": "nodejs22",
+      "predeploy": [
+        "node \"$RESOURCE_DIR/sync-shared.mjs\""
+      ],
+      "ignore": [
+        "node_modules",
+        ".git",
+        ".env*",
+        "tests",
+        "sync-shared.mjs"
+      ]
+    }
+  ]
+}

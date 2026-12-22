@@ -1,0 +1,24 @@
+.env*
+!.env.example
+node_modules
+dist
+
+# WhatsApp server secrets and local Firebase state
+functions/whatsapp/.env*
+!functions/whatsapp/.env.example
+functions/whatsapp/.secret.local
+.firebase/
+firebase-debug*.log
+
+# QR-linked WhatsApp account credentials and private browser profile
+whatsapp-gateway/.env*
+!whatsapp-gateway/.env.example
+!whatsapp-gateway/.env.adc.example
+whatsapp-gateway/secrets/
+whatsapp-gateway/data/
+.wwebjs_auth/
+.wwebjs_cache/
+
+# Workstation and deployment metadata
+.DS_Store
+.vercel/
