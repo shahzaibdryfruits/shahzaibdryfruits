@@ -8,13 +8,13 @@ import {
 } from "firebase/firestore";
 
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "",
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "",
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "",
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "",
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "",
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || "",
-  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || ""
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyDUaL8yIqEiJZWCWzQGX5TVpJsRiNbxTcc",
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "shahzaib-dry-fruits-pos.firebaseapp.com",
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "shahzaib-dry-fruits-pos",
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "shahzaib-dry-fruits-pos.firebasestorage.app",
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "469952698259",
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:469952698259:web:b457dff6b829cc85a9ba66",
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || "G-K8H3TV41Y4"
 };
 
 const isFirebaseConfigured = Boolean(

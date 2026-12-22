@@ -2,13 +2,25 @@
 
 This is the complete Zahid Shop application, imported from `devClaude` at commit `229857d`, with Shahzaib branding and a separate Firebase connection. No customers, products, bills, private account keys or WhatsApp login sessions are copied.
 
+## Firebase project
+
+- Project: **Shahzaib Dry Fruits POS**
+- Project ID: `shahzaib-dry-fruits-pos`
+- Owner account: `shahzaibdryfruits@gmail.com`
+- Web app ID: `1:469952698259:web:b457dff6b829cc85a9ba66`
+- Billing: Spark (no-cost plan)
+- Firestore: `(default)`, Standard edition, Mumbai (`asia-south1`), created in production mode
+- Authentication: Email/Password enabled
+
+The source defaults and `.env.example` contain this project's public Firebase Web configuration. `.env.local` is ignored, and environment variables can override these public defaults. The application never falls back to Zahid or Sufyan.
+
 ## Frontend
 
-1. Use the Shahzaib Firebase project and register a Web app in its Project settings.
+1. The Shahzaib Firebase project and Web app above are already registered.
 2. Copy `.env.example` to `.env.local`; fill the `VITE_FIREBASE_*` values from that Web app. Never use another shop's project configuration.
 3. Install Node 22.12 or later, then run `npm ci` and `npm run dev`.
 4. `npm test` checks billing/finance helpers. `npm run build` creates the `dist` website.
-5. In Firebase Authentication enable Email/Password. Create the first owner's account, then create `admins/<AUTH_UID>` in Firestore with `name`, `email`, `role: "admin"` and `status: "active"`. The application does not grant admin rights to an arbitrary new sign-in.
+5. Email/Password sign-in is already enabled. Create the first owner's account in Firebase Authentication, then create `admins/<AUTH_UID>` in Firestore with `name`, `email`, `role: "admin"` and `status: "active"`. The application does not grant admin rights to an arbitrary new sign-in.
 6. Apply `firestore.rules` to the Shahzaib database. These rules allow active staff access and keep admin assignment outside the app.
 7. Sign in and set the shop address, phone, receipt header and footer in Settings.
 
