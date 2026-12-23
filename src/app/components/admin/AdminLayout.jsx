@@ -114,12 +114,12 @@ function AdminLayout() {
     <div className="flex flex-col h-full">
       <div className="px-5 py-5 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 bg-white/15 rounded-xl flex items-center justify-center">
-            <ShoppingBasket size={20} className="text-white" />
+          <div className="w-9 h-9 bg-black/5 rounded-xl flex items-center justify-center">
+            <ShoppingBasket size={20} className="text-emerald-950" />
           </div>
           <div>
-            <p className="font-bold text-white text-base leading-tight">{t("appName")}</p>
-            <p className="text-emerald-300 text-xs">Admin Panel</p>
+            <p className="font-bold text-emerald-950 text-base leading-tight">{t("appName")}</p>
+            <p className="text-emerald-900 text-xs">Admin Panel</p>
           </div>
         </div>
         <button
@@ -128,13 +128,13 @@ function AdminLayout() {
             setSidebarOpen(false);
             sidebarButtonRef.current?.focus?.();
           }}
-          className="w-[44px] h-[44px] p-0 hover:bg-white/10 rounded-xl text-white/60 flex items-center justify-center"
+          className="w-[44px] h-[44px] p-0 hover:bg-white/40 rounded-xl text-emerald-950/60 flex items-center justify-center"
         >
           <X size={18} />
         </button>
       </div>
 
-      <div className="mx-4 border-t border-white/10 mb-3" />
+      <div className="mx-4 border-t border-black/10 mb-3" />
 
       <nav className="flex-1 px-3 space-y-0.5 overflow-y-auto">
         {navItems.map(({ key, path, icon: Icon }) => (
@@ -149,7 +149,7 @@ function AdminLayout() {
               `flex items-center gap-3 px-3.5 min-h-[44px] py-3 rounded-xl transition-all text-sm font-medium ${
                 isActive
                   ? "bg-white text-emerald-800 shadow-sm"
-                  : "text-emerald-100/80 hover:bg-white/10 hover:text-white"
+                  : "text-emerald-950/80 hover:bg-white/40 hover:text-emerald-950"
               }`
             }
           >
@@ -159,13 +159,13 @@ function AdminLayout() {
         ))}
       </nav>
 
-      <div className="mx-4 border-t border-white/10 mt-3 mb-3" />
+      <div className="mx-4 border-t border-black/10 mt-3 mb-3" />
 
       <div className="px-3 pb-5 space-y-1">
-        <div className="px-3.5 py-3 bg-white/10 rounded-xl">
-          <p className="text-emerald-300 text-xs mb-0.5">Signed in as</p>
-          <p className="text-white font-semibold text-sm truncate">{profile?.name}</p>
-          <p className="text-emerald-400 text-xs truncate">{profile?.email}</p>
+        <div className="px-3.5 py-3 bg-white/35 rounded-xl">
+          <p className="text-emerald-900 text-xs mb-0.5">Signed in as</p>
+          <p className="text-emerald-950 font-semibold text-sm truncate">{profile?.name}</p>
+          <p className="text-emerald-900 text-xs truncate">{profile?.email}</p>
         </div>
         <button
           type="button"
@@ -173,7 +173,7 @@ function AdminLayout() {
             handleLogout();
             setSidebarOpen(false);
           }}
-          className="w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-red-300 hover:bg-red-500/15 hover:text-red-200 transition-colors text-sm font-medium"
+          className="w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-red-800 hover:bg-red-500/15 hover:text-red-900 transition-colors text-sm font-medium"
         >
           <LogOut size={17} />
           <span>{t("logout")}</span>
@@ -185,7 +185,7 @@ function AdminLayout() {
   return (
     <div className="flex h-dvh bg-gray-50 overflow-hidden">
       {/* Desktop sidebar */}
-      <aside className="hidden lg:flex w-64 bg-gradient-to-b from-emerald-700 to-emerald-900 flex-col flex-shrink-0 shadow-xl">
+      <aside className="hidden lg:flex w-64 shop-sidebar flex-col flex-shrink-0 shadow-xl">
         <SidebarContent />
       </aside>
 
@@ -202,7 +202,7 @@ function AdminLayout() {
 
           <div
             ref={drawerRef}
-            className="relative w-64 bg-gradient-to-b from-emerald-700 to-emerald-900 flex flex-col shadow-2xl animate-[slideIn_180ms_ease-out_forwards]"
+            className="relative w-64 shop-sidebar flex flex-col shadow-2xl animate-[slideIn_180ms_ease-out_forwards]"
           >
             <SidebarContent />
           </div>

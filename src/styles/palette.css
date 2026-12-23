@@ -1,144 +1,184 @@
-/**
- * palette.css — the app's colour scheme, in one place.
- *
- * WHY THIS FILE EXISTS
- * The components don't use design tokens (`bg-primary` appears zero times);
- * they hardcode Tailwind palette classes — ~2,050 of them, spread over every
- * screen. Rewriting those by hand would be a huge, error-prone diff and a
- * nightmare to revert.
- *
- * Instead we retarget the Tailwind ramps themselves. Tailwind v4 builds its
- * utilities from these `--color-*` variables, so redefining a ramp here
- * re-skins every existing `bg-emerald-600` / `text-gray-500` in the codebase
- * at once. Changing the app's whole look is a one-file edit, and reverting is
- * deleting this file's import from index.css.
- *
- * THE SCHEME
- *   Brand      → bright azure
- *   Neutrals   → cool slate grey (pairs with a cool brand)
- *   Status     → red / amber left alone; they must stay legible as warnings
- *                and must NOT drift toward the brand colour.
- *
- * NOTE ON NAMES: classes called `emerald` / `green` now paint blue. That reads
- * odd out of context, but those two ramps *are* the brand accent everywhere in
- * this codebase — `bg-green-600` is the Login sign-in button, the Reports
- * export button, the Settings save button — so remapping them is exactly
- * equivalent to remapping the brand, at zero component churn. Read
- * `emerald`/`green` as "brand" when scanning the JSX.
- */
-
+/* Shahzaib's yellow brand. The existing green/emerald/blue utility names
+   are brand aliases throughout the app, so one ramp keeps every screen aligned.
+   Bright brand surfaces use dark ink; their text utilities use deeper gold. */
 @theme {
-  /* ── Brand: bright azure ───────────────────────────────────────────────────────
-     600 is the button/sidebar workhorse and carries white text, so it is
-     pinned above the 4.5:1 WCAG AA floor for normal-size text. (The original
-     emerald-600 #059669 was only 3.77:1 — every primary button in the app
-     was failing contrast before this file existed.) */
-  --color-emerald-50: #eff8ff;
-  --color-emerald-100: #d9edff;
-  --color-emerald-200: #b8e0ff;
-  --color-emerald-300: #85ccff;
-  --color-emerald-400: #4db4ff;
-  --color-emerald-500: #0d8bfd;
-  --color-emerald-600: #0074db;
-  --color-emerald-700: #005fb8;
-  --color-emerald-800: #064f95;
-  --color-emerald-900: #0a4278;
-  --color-emerald-950: #062a4e;
+  --color-emerald-50: #fffdf0;
+  --color-emerald-100: #fff7cc;
+  --color-emerald-200: #ffed96;
+  --color-emerald-300: #ffe269;
+  --color-emerald-400: #fbd33f;
+  --color-emerald-500: #f5c824;
+  --color-emerald-600: #efbd16;
+  --color-emerald-700: #dfac12;
+  --color-emerald-800: #c79a13;
+  --color-emerald-900: #5d480a;
+  --color-emerald-950: #302409;
 
-  /* `green` is used interchangeably with `emerald` for primary actions (see
-     the note above), so it maps to the identical ramp — otherwise half the
-     app's buttons would be blue and half would stay green. */
-  --color-green-50: #eff8ff;
-  --color-green-100: #d9edff;
-  --color-green-200: #b8e0ff;
-  --color-green-300: #85ccff;
-  --color-green-400: #4db4ff;
-  --color-green-500: #0d8bfd;
-  --color-green-600: #0074db;
-  --color-green-700: #005fb8;
-  --color-green-800: #064f95;
-  --color-green-900: #0a4278;
-  --color-green-950: #062a4e;
+  --color-green-50: #fffdf0;
+  --color-green-100: #fff7cc;
+  --color-green-200: #ffed96;
+  --color-green-300: #ffe269;
+  --color-green-400: #fbd33f;
+  --color-green-500: #f5c824;
+  --color-green-600: #efbd16;
+  --color-green-700: #dfac12;
+  --color-green-800: #c79a13;
+  --color-green-900: #5d480a;
+  --color-green-950: #302409;
 
-  /* `blue` itself is used for a few incidental accents. Pointed at the same
-     ramp so a stray `bg-blue-600` can never sit next to a brand button in a
-     slightly different blue. */
-  --color-blue-50: #eff8ff;
-  --color-blue-100: #d9edff;
-  --color-blue-200: #b8e0ff;
-  --color-blue-300: #85ccff;
-  --color-blue-400: #4db4ff;
-  --color-blue-500: #0d8bfd;
-  --color-blue-600: #0074db;
-  --color-blue-700: #005fb8;
-  --color-blue-800: #064f95;
-  --color-blue-900: #0a4278;
-  --color-blue-950: #062a4e;
+  --color-blue-50: #fffdf0;
+  --color-blue-100: #fff7cc;
+  --color-blue-200: #ffed96;
+  --color-blue-300: #ffe269;
+  --color-blue-400: #fbd33f;
+  --color-blue-500: #f5c824;
+  --color-blue-600: #efbd16;
+  --color-blue-700: #dfac12;
+  --color-blue-800: #c79a13;
+  --color-blue-900: #5d480a;
+  --color-blue-950: #302409;
 
-  /* ── Neutrals: cool slate ──────────────────────────────────────────────
-     1,093 of the ~2,050 colour usages are `gray-*`, so this is what actually
-     sets the app's mood. Cool greys because the brand is cool — warm stone
-     against blue reads muddy. */
-  --color-gray-50: #f8fafc;
-  --color-gray-100: #f1f5f9;
-  --color-gray-200: #e2e8f0;
-  --color-gray-300: #cbd5e1;
-  --color-gray-400: #94a3b8;
-  --color-gray-500: #64748b;
-  --color-gray-600: #475569;
-  --color-gray-700: #334155;
-  --color-gray-800: #1e293b;
-  --color-gray-900: #0f172a;
-  --color-gray-950: #020617;
+  --color-gray-50: #faf9f5;
+  --color-gray-100: #f4f1e8;
+  --color-gray-200: #e7e1d4;
+  --color-gray-300: #d4cbb9;
+  --color-gray-400: #aaa08d;
+  --color-gray-500: #7c725f;
+  --color-gray-600: #625846;
+  --color-gray-700: #4d4435;
+  --color-gray-800: #352e23;
+  --color-gray-900: #241f17;
+  --color-gray-950: #17130d;
 
-  /* `slate` fills the same "quiet chrome" role in newer code — kept identical
-     so the two never disagree. */
-  --color-slate-50: #f8fafc;
-  --color-slate-100: #f1f5f9;
-  --color-slate-200: #e2e8f0;
-  --color-slate-300: #cbd5e1;
-  --color-slate-400: #94a3b8;
-  --color-slate-500: #64748b;
-  --color-slate-600: #475569;
-  --color-slate-700: #334155;
-  --color-slate-800: #1e293b;
-  --color-slate-900: #0f172a;
-  --color-slate-950: #020617;
+  --color-slate-50: #faf9f5;
+  --color-slate-100: #f4f1e8;
+  --color-slate-200: #e7e1d4;
+  --color-slate-300: #d4cbb9;
+  --color-slate-400: #aaa08d;
+  --color-slate-500: #7c725f;
+  --color-slate-600: #625846;
+  --color-slate-700: #4d4435;
+  --color-slate-800: #352e23;
+  --color-slate-900: #241f17;
+  --color-slate-950: #17130d;
 
-  /* ── Sky, pushed toward cyan ───────────────────────────────────────────
-     Used for the "cotton / bulk" accents and a category dot. Left as default
-     it sits right next to the brand blue; nudged cyan-ward it stays clearly
-     decorative rather than looking like a primary action. */
-  --color-sky-50: #ecfeff;
-  --color-sky-100: #cffafe;
-  --color-sky-200: #a5f3fc;
-  --color-sky-300: #67e8f9;
-  --color-sky-400: #22d3ee;
-  --color-sky-500: #06b6d4;
-  --color-sky-600: #0891b2;
-  --color-sky-700: #0e7490;
-  --color-sky-800: #155e75;
-  --color-sky-900: #164e63;
-  --color-sky-950: #083344;
 }
 
-/* Keep the (currently unused) token layer in theme.css honest, so anything
-   later written against `bg-primary` lands on the same colours as the classes
-   the components actually use today. */
 :root {
-  --primary: #0074db;
-  --accent: #eff8ff;
-  --accent-foreground: #005fb8;
-  --ring: #0d8bfd;
-  --sidebar-primary: #0074db;
-  --sidebar-ring: #0d8bfd;
-  --chart-1: #0074db;
+  --primary: #efbd16;
+  --primary-foreground: #302409;
+  --accent: #fff7cc;
+  --accent-foreground: #674c00;
+  --ring: #c79a13;
+  --sidebar-primary: #efbd16;
+  --sidebar-primary-foreground: #302409;
+  --sidebar-ring: #c79a13;
+  --chart-1: #dfac12;
 }
 
 .dark {
-  --primary: #4db4ff;
-  --ring: #85ccff;
-  --sidebar-primary: #4db4ff;
-  --sidebar-ring: #85ccff;
-  --chart-1: #4db4ff;
+  --primary: #f5c824;
+  --primary-foreground: #302409;
+  --accent: #5d480a;
+  --accent-foreground: #fff7cc;
+  --ring: #fbd33f;
+  --sidebar-primary: #f5c824;
+  --sidebar-primary-foreground: #302409;
+  --sidebar-ring: #fbd33f;
+  --chart-1: #f5c824;
 }
+
+/* Brand labels on white need deeper gold than brand-filled buttons. */
+.text-emerald-400,
+.hover\:text-emerald-400:hover,
+.group:hover .group-hover\:text-emerald-400,
+.text-green-400,
+.hover\:text-green-400:hover,
+.group:hover .group-hover\:text-green-400,
+.text-blue-400,
+.hover\:text-blue-400:hover,
+.group:hover .group-hover\:text-blue-400 { color: #896608; }
+
+.text-emerald-500,
+.hover\:text-emerald-500:hover,
+.group:hover .group-hover\:text-emerald-500,
+.text-green-500,
+.hover\:text-green-500:hover,
+.group:hover .group-hover\:text-green-500,
+.text-blue-500,
+.hover\:text-blue-500:hover,
+.group:hover .group-hover\:text-blue-500 { color: #896608; }
+
+.text-emerald-600,
+.hover\:text-emerald-600:hover,
+.group:hover .group-hover\:text-emerald-600,
+.text-green-600,
+.hover\:text-green-600:hover,
+.group:hover .group-hover\:text-green-600,
+.text-blue-600,
+.hover\:text-blue-600:hover,
+.group:hover .group-hover\:text-blue-600 { color: #795900; }
+
+.text-emerald-700,
+.hover\:text-emerald-700:hover,
+.group:hover .group-hover\:text-emerald-700,
+.text-green-700,
+.hover\:text-green-700:hover,
+.group:hover .group-hover\:text-green-700,
+.text-blue-700,
+.hover\:text-blue-700:hover,
+.group:hover .group-hover\:text-blue-700 { color: #674c00; }
+
+.text-emerald-800,
+.hover\:text-emerald-800:hover,
+.group:hover .group-hover\:text-emerald-800,
+.text-green-800,
+.hover\:text-green-800:hover,
+.group:hover .group-hover\:text-green-800,
+.text-blue-800,
+.hover\:text-blue-800:hover,
+.group:hover .group-hover\:text-blue-800 { color: #594100; }
+
+/* Keep button text and icons readable on yellow, including legacy white
+   foreground classes. Disabled controls retain their muted foreground. */
+.bg-emerald-400:not(:disabled),
+.bg-emerald-500:not(:disabled),
+.bg-emerald-600:not(:disabled),
+.bg-emerald-700:not(:disabled),
+.bg-emerald-800:not(:disabled),
+.bg-green-400:not(:disabled),
+.bg-green-500:not(:disabled),
+.bg-green-600:not(:disabled),
+.bg-green-700:not(:disabled),
+.bg-green-800:not(:disabled),
+.bg-blue-400:not(:disabled),
+.bg-blue-500:not(:disabled),
+.bg-blue-600:not(:disabled),
+.bg-blue-700:not(:disabled),
+.bg-blue-800:not(:disabled) { color: var(--primary-foreground); }
+
+.bg-emerald-400 .text-white,
+.bg-emerald-500 .text-white,
+.bg-emerald-600 .text-white,
+.bg-emerald-700 .text-white,
+.bg-emerald-800 .text-white,
+.bg-green-400 .text-white,
+.bg-green-500 .text-white,
+.bg-green-600 .text-white,
+.bg-green-700 .text-white,
+.bg-green-800 .text-white,
+.bg-blue-400 .text-white,
+.bg-blue-500 .text-white,
+.bg-blue-600 .text-white,
+.bg-blue-700 .text-white,
+.bg-blue-800 .text-white { color: inherit; }
+
+/* Both navigation layouts use the same yellow surface in desktop and drawer views. */
+.shop-sidebar {
+  background: linear-gradient(180deg, #ffe681 0%, #f5c824 100%);
+  color: #302409;
+}
+
+:disabled[class~="disabled:bg-emerald-400"],
+:disabled[class~="disabled:bg-green-400"],
+:disabled[class~="disabled:bg-blue-400"] { color: #5d480a; }
