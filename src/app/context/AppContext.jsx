@@ -1,3 +1,4 @@
+import { DEFAULT_SHOP_NAME, shopName, shopTheme, applyShopTheme, loadShopBranding, cacheShopBranding } from "../utils/shopBranding.js";
 import { normalizeRemainingItems } from "../utils/remainingItems.js";
 import { planReceiptTransfer } from "../utils/receiptTransfer.js";
 import { makeWhatsAppRequest, receiptRecipient, whatsappQueueEntry } from "../utils/whatsappReceipt.js";
@@ -23,7 +24,7 @@ import {
   updateDoc,
   writeBatch
 } from "firebase/firestore";
-import { db, isFirebaseConfigured } from "../firebase.js";
+import { db, isFirebaseConfigured, firebaseConfig } from "../firebase.js";
 import { useAuth } from "./AuthContext.jsx";
 import {
   createEmployeeAuthAccount,
@@ -37,7 +38,8 @@ import { makePurchaseEntry, normalizePurchases, removePurchase, updatePurchase, 
 import { isOnlineTender, planLoanEntryDelete, planPaymentDelete, planPaymentEdit } from "../utils/loanCorrections.js";
 
 const DEFAULT_STORE_INFO = {
-  name: "Shahzaib Dry Fruits",
+  name: DEFAULT_SHOP_NAME,
+  themeColor: "yellow",
   address: "",
   phone: ""
 };
@@ -493,7 +495,7 @@ function AppProvider({ children }) {
   const [deletedCustomers, setDeletedCustomers] = useState([]);
   const [employees, setEmployees] = useState([]);
   const [locations, setLocations] = useState([]);
-  const [storeInfo, setStoreInfo] = useState(DEFAULT_STORE_INFO);
+  const [storeInfo, setStoreInfo] = useState(() => ({ ...DEFAULT_STORE_INFO, ...loadShopBranding(localStorage, firebaseConfig.projectId) }));
   const [printerSettings, setPrinterSettings] = useState(DEFAULT_PRINTER_SETTINGS);
   const [receipts, setReceipts] = useState([]);
   // Just the current calendar month's bills. The dashboards only ever ask
@@ -598,10 +600,20 @@ function AppProvider({ children }) {
     return () => i18n.off("languageChanged", handleLanguageChanged);
   }, []);
   useEffect(() => {
-    if (!db) {
+    const name = shopName(storeInfo.name);
+    document.title = `${name} POS`;
+    applyShopTheme(document, storeInfo.themeColor);
+    const appTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if (appTitle) appTitle.content = name;
+    cacheShopBranding(localStorage, firebaseConfig.projectId, storeInfo);
+  }, [storeInfo]);
+  useEffect(() => {
+    if (!db || !profile?.uid) {
       setIsLoading(false);
       return;
     }
+    setIsLoading(true);
+    setFirebaseError(null);
     const handleError = (error) => {
       setFirebaseError(error.message);
       setIsLoading(false);
@@ -708,7 +720,7 @@ function AppProvider({ children }) {
       (snapshot) => {
         if (!snapshot.exists()) return;
         const data = snapshot.data();
-        if (data.storeInfo) setStoreInfo({ ...DEFAULT_STORE_INFO, ...data.storeInfo });
+        if (data.storeInfo) setStoreInfo({ ...DEFAULT_STORE_INFO, ...data.storeInfo, name: shopName(data.storeInfo.name), themeColor: shopTheme(data.storeInfo.themeColor) });
         if (data.printerSettings) {
           setPrinterSettings({ ...DEFAULT_PRINTER_SETTINGS, ...data.printerSettings });
         }
@@ -738,7 +750,7 @@ function AppProvider({ children }) {
       unsubSettings();
       unsubLedger();
     };
-  }, []);
+  }, [profile?.uid]);
 
   // ── Lazy, ref-counted subscriptions ──────────────────────────────────────
   // One shared listener per collection, opened on first consumer and torn down
@@ -1960,10 +1972,13 @@ const updateEmployeePassword = async (id, newPassword, currentPasswordOverride =
   };
   const saveSettings = async (nextStoreInfo, nextPrinterSettings) => {
     const cleanStore = {
-      name: nextStoreInfo.name.trim(),
+      name: cleanText(nextStoreInfo.name),
+      themeColor: shopTheme(nextStoreInfo.themeColor),
       address: nextStoreInfo.address.trim(),
       phone: nextStoreInfo.phone.trim()
     };
+    if (!cleanStore.name) throw new Error("Store name is required.");
+    if (cleanStore.name.length > 100) throw new Error("Store name must be 100 characters or fewer.");
     const cleanPrinter = {
       paperSize: nextPrinterSettings.paperSize,
       header: nextPrinterSettings.header.trim(),

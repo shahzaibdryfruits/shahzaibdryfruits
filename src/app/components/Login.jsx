@@ -6,7 +6,7 @@ import { mapAuthError } from "../services/authService.js";
 import { Mail, Lock, Globe, Wifi, WifiOff, Eye, EyeOff, ShoppingBasket } from "lucide-react";
 
 function Login() {
- const { t, setLanguage, language, isOnline } = useApp();
+ const { t, setLanguage, language, isOnline, storeInfo } = useApp();
  const { login, profile, authLoading } = useAuth();
  const navigate = useNavigate();
  const [email, setEmail] = useState("");
@@ -79,7 +79,7 @@ function Login() {
  <div className="w-9 h-9 bg-green-600 rounded-xl flex items-center justify-center shadow-sm">
  <ShoppingBasket size={20} className="text-white" />
  </div>
- <span className="font-bold text-green-800 text-base">{t("appName")}</span>
+ <span className="font-bold text-green-800 text-base">{storeInfo.name}</span>
  </div>
  <div className="flex items-center gap-3">
  <span
@@ -105,7 +105,7 @@ function Login() {
  <ShoppingBasket size={32} className="text-white" />
  </div>
  <h1 className="text-2xl font-bold text-gray-900">Welcome back</h1>
- <p className="text-gray-500 mt-1 text-sm">{t("appName")} — Staff Portal</p>
+ <p className="text-gray-500 mt-1 text-sm">{storeInfo.name} — Staff Portal</p>
  </div>
 
  <div className="bg-white rounded-3xl shadow-xl border border-gray-100 p-7">

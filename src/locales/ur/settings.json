@@ -15,5 +15,12 @@
   "receiptHeader": "رسید ہیڈر",
   "rtlEnabled": "اردو کے لیے RTL لے آؤٹ فعال ہے۔",
   "firebaseConnected": "Firebase منسلک ہے۔ ڈیٹا سنک ہو رہا ہے۔",
-  "savedSuccess": "محفوظ!"
+  "savedSuccess": "محفوظ!",
+  "storeNameHint": "دکان کا نام ایپ، براؤزر کے عنوان اور پرنٹ یا شیئر کی گئی رسیدوں پر دکھائی دے گا۔",
+  "mainColor": "مرکزی رنگ",
+  "mainColorHint": "رنگ منتخب کر کے تبدیلیاں محفوظ کریں۔ ایپ کا رنگ عملے کے لیے بدل جائے گا۔ رسیدیں سیاہ و سفید رہیں گی۔",
+  "theme_yellow": "پیلا",
+  "theme_blue": "نیلا",
+  "theme_green": "سبز",
+  "theme_purple": "جامنی"
 }

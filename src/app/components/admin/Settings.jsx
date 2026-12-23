@@ -1,3 +1,4 @@
+import { SHOP_THEMES } from "../../utils/shopBranding.js";
 import { useEffect, useState } from "react";
 import { WhatsAppConnection } from "./WhatsAppConnection.jsx";
 import { useApp } from "../../context/AppContext.jsx";
@@ -89,7 +90,7 @@ function Settings() {
  <div className="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center">
  <Store size={20} className="text-green-600" />
  </div>
- <h2 className="text-lg font-bold text-gray-700">{t("storeInfo")}</h2>
+ <div><h2 className="text-lg font-bold text-gray-700">{t("storeInfo")}</h2><p className="text-xs text-gray-500 mt-1">{t("storeNameHint")}</p></div>
  </div>
  <div className="space-y-4">
  {[
@@ -97,9 +98,12 @@ function Settings() {
  { label: t("storeAddress"), key: "address" },
  { label: t("storePhone"), key: "phone" }
  ].map(({ label, key }) => <div key={key}>
- <label className="block text-sm font-semibold text-gray-700 mb-1">{label}</label>
+ <label htmlFor={`store-${key}`} className="block text-sm font-semibold text-gray-700 mb-1">{label}</label>
  <input
+ id={`store-${key}`}
  type="text"
+ maxLength={key === "name" ? 100 : undefined}
+ required={key === "name"}
  value={localStore[key]}
  onChange={(e) => setLocalStore({ ...localStore, [key]: e.target.value })}
  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:border-green-500 focus:outline-none"
@@ -107,6 +111,24 @@ function Settings() {
  </div>)}
  </div>
  </div>
+
+ <section className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+ <h2 className="text-lg font-bold text-gray-700">{t("mainColor")}</h2>
+ <p className="text-xs text-gray-500 mt-1 mb-4">{t("mainColorHint")}</p>
+ <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+ {SHOP_THEMES.map(theme => <button
+ key={theme.id}
+ type="button"
+ aria-pressed={localStore.themeColor === theme.id}
+ onClick={() => setLocalStore({ ...localStore, themeColor: theme.id })}
+ className={`flex items-center gap-2 rounded-xl border-2 px-3 py-3 text-sm font-semibold ${localStore.themeColor === theme.id ? "border-gray-800 bg-gray-50 text-gray-900" : "border-gray-200 text-gray-600 hover:bg-gray-50"}`}
+ >
+ <span aria-hidden="true" className="h-6 w-6 shrink-0 rounded-full border border-black/10" style={{ backgroundColor: theme.color }} />
+ <span>{t(`theme_${theme.id}`)}</span>
+ {localStore.themeColor === theme.id && <CheckCircle size={16} className="ms-auto shrink-0" />}
+ </button>)}
+ </div>
+ </section>
 
  {
  /* Printer */

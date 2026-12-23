@@ -1,8 +1,10 @@
-# Shahzaib Dry Fruits POS
+# Basheer Gull Dry Fruits POS
 
 This repository contains the complete Zahid Shop POS codebase, including Urdu/English billing, six-column printed receipts, transfers, pending goods, inventory, loans, reports, WhatsApp services, and backups.
 
-See [Shahzaib setup](docs/SHAHZAIB_SETUP.md) before starting. This instance uses the separate `shahzaib-dry-fruits-pos` Firebase project and does not fall back to another shop's database. The older two-shop WhatsApp documents are reference material; use the Shahzaib setup guide for this instance.
+The shop name and main color are editable in **Settings → Store Information → Store Name** and **Settings → Main color**. The saved name is shared by the app headers, receipts and browser title. The login screen remembers the last saved name on that browser.
+
+See [shop setup](docs/SHAHZAIB_SETUP.md) before starting. This instance uses the separate `shahzaib-dry-fruits-pos` Firebase project and does not fall back to another shop's database. The older two-shop WhatsApp documents are reference material; use the Shahzaib setup guide for this instance.
 
 Welcome! This guide will help you set up and use the Smart Grocery POS System - a complete solution to manage your grocery store.
 

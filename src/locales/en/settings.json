@@ -15,5 +15,12 @@
   "receiptHeader": "Receipt Header",
   "rtlEnabled": "RTL layout is enabled for Urdu. The interface will display right-to-left.",
   "firebaseConnected": "Firebase connected. Data is syncing with Firestore.",
-  "savedSuccess": "Settings Saved!"
+  "savedSuccess": "Settings Saved!",
+  "storeNameHint": "Your store name appears in the app, browser title and printed or shared receipts.",
+  "mainColor": "Main color",
+  "mainColorHint": "Choose a color, then save to update the app for your staff. Receipts stay black and white.",
+  "theme_yellow": "Yellow",
+  "theme_blue": "Blue",
+  "theme_green": "Green",
+  "theme_purple": "Purple"
 }

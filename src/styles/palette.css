@@ -1,42 +1,42 @@
-/* Shahzaib's yellow brand. The existing green/emerald/blue utility names
+/* Shop branding, configurable in Settings. Yellow is the default. The existing green/emerald/blue utility names
    are brand aliases throughout the app, so one ramp keeps every screen aligned.
    Bright brand surfaces use dark ink; their text utilities use deeper gold. */
 @theme {
-  --color-emerald-50: #fffdf0;
-  --color-emerald-100: #fff7cc;
-  --color-emerald-200: #ffed96;
-  --color-emerald-300: #ffe269;
-  --color-emerald-400: #fbd33f;
-  --color-emerald-500: #f5c824;
-  --color-emerald-600: #efbd16;
-  --color-emerald-700: #dfac12;
-  --color-emerald-800: #c79a13;
-  --color-emerald-900: #5d480a;
-  --color-emerald-950: #302409;
+  --color-emerald-50: var(--brand-50);
+  --color-emerald-100: var(--brand-100);
+  --color-emerald-200: var(--brand-200);
+  --color-emerald-300: var(--brand-300);
+  --color-emerald-400: var(--brand-400);
+  --color-emerald-500: var(--brand-500);
+  --color-emerald-600: var(--brand-600);
+  --color-emerald-700: var(--brand-700);
+  --color-emerald-800: var(--brand-800);
+  --color-emerald-900: var(--brand-900);
+  --color-emerald-950: var(--brand-950);
 
-  --color-green-50: #fffdf0;
-  --color-green-100: #fff7cc;
-  --color-green-200: #ffed96;
-  --color-green-300: #ffe269;
-  --color-green-400: #fbd33f;
-  --color-green-500: #f5c824;
-  --color-green-600: #efbd16;
-  --color-green-700: #dfac12;
-  --color-green-800: #c79a13;
-  --color-green-900: #5d480a;
-  --color-green-950: #302409;
+  --color-green-50: var(--brand-50);
+  --color-green-100: var(--brand-100);
+  --color-green-200: var(--brand-200);
+  --color-green-300: var(--brand-300);
+  --color-green-400: var(--brand-400);
+  --color-green-500: var(--brand-500);
+  --color-green-600: var(--brand-600);
+  --color-green-700: var(--brand-700);
+  --color-green-800: var(--brand-800);
+  --color-green-900: var(--brand-900);
+  --color-green-950: var(--brand-950);
 
-  --color-blue-50: #fffdf0;
-  --color-blue-100: #fff7cc;
-  --color-blue-200: #ffed96;
-  --color-blue-300: #ffe269;
-  --color-blue-400: #fbd33f;
-  --color-blue-500: #f5c824;
-  --color-blue-600: #efbd16;
-  --color-blue-700: #dfac12;
-  --color-blue-800: #c79a13;
-  --color-blue-900: #5d480a;
-  --color-blue-950: #302409;
+  --color-blue-50: var(--brand-50);
+  --color-blue-100: var(--brand-100);
+  --color-blue-200: var(--brand-200);
+  --color-blue-300: var(--brand-300);
+  --color-blue-400: var(--brand-400);
+  --color-blue-500: var(--brand-500);
+  --color-blue-600: var(--brand-600);
+  --color-blue-700: var(--brand-700);
+  --color-blue-800: var(--brand-800);
+  --color-blue-900: var(--brand-900);
+  --color-blue-950: var(--brand-950);
 
   --color-gray-50: #faf9f5;
   --color-gray-100: #f4f1e8;
@@ -65,27 +65,111 @@
 }
 
 :root {
-  --primary: #efbd16;
-  --primary-foreground: #302409;
-  --accent: #fff7cc;
-  --accent-foreground: #674c00;
-  --ring: #c79a13;
-  --sidebar-primary: #efbd16;
-  --sidebar-primary-foreground: #302409;
-  --sidebar-ring: #c79a13;
-  --chart-1: #dfac12;
+  --brand-50: #fffdf0;
+  --brand-100: #fff7cc;
+  --brand-200: #ffed96;
+  --brand-300: #ffe269;
+  --brand-400: #fbd33f;
+  --brand-500: #f5c824;
+  --brand-600: #efbd16;
+  --brand-700: #dfac12;
+  --brand-800: #c79a13;
+  --brand-900: #5d480a;
+  --brand-950: #302409;
+  --brand-ink: #302409;
+  --brand-label-500: #896608;
+  --brand-label-600: #795900;
+  --brand-label-700: #674c00;
+  --brand-label-800: #594100;
+  --brand-sidebar-start: #ffe681;
+  --brand-sidebar-end: #f5c824;
+}
+
+:root[data-brand-theme="blue"] {
+  --brand-50: #eff8ff;
+  --brand-100: #d9edff;
+  --brand-200: #b8e0ff;
+  --brand-300: #85ccff;
+  --brand-400: #4db4ff;
+  --brand-500: #0074db;
+  --brand-600: #005fb8;
+  --brand-700: #004e99;
+  --brand-800: #063f7a;
+  --brand-900: #0a3157;
+  --brand-950: #062a4e;
+  --brand-ink: #ffffff;
+  --brand-label-500: #005fb8;
+  --brand-label-600: #004e99;
+  --brand-label-700: #063f7a;
+  --brand-label-800: #0a3157;
+  --brand-sidebar-start: #d9edff;
+  --brand-sidebar-end: #85ccff;
+}
+
+:root[data-brand-theme="green"] {
+  --brand-50: #f0fdf4;
+  --brand-100: #dcfce7;
+  --brand-200: #bbf7d0;
+  --brand-300: #86efac;
+  --brand-400: #4ade80;
+  --brand-500: #15803d;
+  --brand-600: #166534;
+  --brand-700: #14532d;
+  --brand-800: #134e28;
+  --brand-900: #105224;
+  --brand-950: #052e16;
+  --brand-ink: #ffffff;
+  --brand-label-500: #166534;
+  --brand-label-600: #14532d;
+  --brand-label-700: #134e28;
+  --brand-label-800: #105224;
+  --brand-sidebar-start: #dcfce7;
+  --brand-sidebar-end: #86efac;
+}
+
+:root[data-brand-theme="purple"] {
+  --brand-50: #faf5ff;
+  --brand-100: #f3e8ff;
+  --brand-200: #e9d5ff;
+  --brand-300: #d8b4fe;
+  --brand-400: #c084fc;
+  --brand-500: #9333ea;
+  --brand-600: #7e22ce;
+  --brand-700: #6b21a8;
+  --brand-800: #581c87;
+  --brand-900: #3b0764;
+  --brand-950: #2e1065;
+  --brand-ink: #ffffff;
+  --brand-label-500: #7e22ce;
+  --brand-label-600: #6b21a8;
+  --brand-label-700: #581c87;
+  --brand-label-800: #3b0764;
+  --brand-sidebar-start: #f3e8ff;
+  --brand-sidebar-end: #d8b4fe;
+}
+
+ :root {
+  --primary: var(--brand-600);
+  --primary-foreground: var(--brand-ink);
+  --accent: var(--brand-100);
+  --accent-foreground: var(--brand-label-700);
+  --ring: var(--brand-800);
+  --sidebar-primary: var(--brand-600);
+  --sidebar-primary-foreground: var(--brand-ink);
+  --sidebar-ring: var(--brand-800);
+  --chart-1: var(--brand-700);
 }
 
 .dark {
-  --primary: #f5c824;
-  --primary-foreground: #302409;
-  --accent: #5d480a;
-  --accent-foreground: #fff7cc;
-  --ring: #fbd33f;
-  --sidebar-primary: #f5c824;
-  --sidebar-primary-foreground: #302409;
-  --sidebar-ring: #fbd33f;
-  --chart-1: #f5c824;
+  --primary: var(--brand-400);
+  --primary-foreground: var(--brand-950);
+  --accent: var(--brand-900);
+  --accent-foreground: var(--brand-100);
+  --ring: var(--brand-300);
+  --sidebar-primary: var(--brand-400);
+  --sidebar-primary-foreground: var(--brand-950);
+  --sidebar-ring: var(--brand-300);
+  --chart-1: var(--brand-400);
 }
 
 /* Brand labels on white need deeper gold than brand-filled buttons. */
@@ -97,7 +181,7 @@
 .group:hover .group-hover\:text-green-400,
 .text-blue-400,
 .hover\:text-blue-400:hover,
-.group:hover .group-hover\:text-blue-400 { color: #896608; }
+.group:hover .group-hover\:text-blue-400 { color: var(--brand-label-500); }
 
 .text-emerald-500,
 .hover\:text-emerald-500:hover,
@@ -107,7 +191,7 @@
 .group:hover .group-hover\:text-green-500,
 .text-blue-500,
 .hover\:text-blue-500:hover,
-.group:hover .group-hover\:text-blue-500 { color: #896608; }
+.group:hover .group-hover\:text-blue-500 { color: var(--brand-label-500); }
 
 .text-emerald-600,
 .hover\:text-emerald-600:hover,
@@ -117,7 +201,7 @@
 .group:hover .group-hover\:text-green-600,
 .text-blue-600,
 .hover\:text-blue-600:hover,
-.group:hover .group-hover\:text-blue-600 { color: #795900; }
+.group:hover .group-hover\:text-blue-600 { color: var(--brand-label-600); }
 
 .text-emerald-700,
 .hover\:text-emerald-700:hover,
@@ -127,7 +211,7 @@
 .group:hover .group-hover\:text-green-700,
 .text-blue-700,
 .hover\:text-blue-700:hover,
-.group:hover .group-hover\:text-blue-700 { color: #674c00; }
+.group:hover .group-hover\:text-blue-700 { color: var(--brand-label-700); }
 
 .text-emerald-800,
 .hover\:text-emerald-800:hover,
@@ -137,7 +221,7 @@
 .group:hover .group-hover\:text-green-800,
 .text-blue-800,
 .hover\:text-blue-800:hover,
-.group:hover .group-hover\:text-blue-800 { color: #594100; }
+.group:hover .group-hover\:text-blue-800 { color: var(--brand-label-800); }
 
 /* Keep button text and icons readable on yellow, including legacy white
    foreground classes. Disabled controls retain their muted foreground. */
@@ -175,10 +259,14 @@
 
 /* Both navigation layouts use the same yellow surface in desktop and drawer views. */
 .shop-sidebar {
-  background: linear-gradient(180deg, #ffe681 0%, #f5c824 100%);
-  color: #302409;
+  background: linear-gradient(180deg, var(--brand-sidebar-start) 0%, var(--brand-sidebar-end) 100%);
+  color: var(--brand-950);
 }
 
 :disabled[class~="disabled:bg-emerald-400"],
 :disabled[class~="disabled:bg-green-400"],
-:disabled[class~="disabled:bg-blue-400"] { color: #5d480a; }
+:disabled[class~="disabled:bg-blue-400"] { color: var(--brand-900); }
+
+.bg-emerald-400:not(:disabled),
+.bg-green-400:not(:disabled),
+.bg-blue-400:not(:disabled) { color: var(--brand-950); }

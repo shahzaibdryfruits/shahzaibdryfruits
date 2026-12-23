@@ -35,8 +35,8 @@ export default defineConfig({
       injectRegister: null,
       includeAssets: ["favicon-64.png", "apple-touch-icon.png", "icon.svg"],
       manifest: {
-        name: "Shahzaib Dry Fruits POS",
-        short_name: "Shahzaib POS",
+        name: "Basheer Gull Dry Fruits POS",
+        short_name: "Basheer Gull",
         description: "Billing, inventory and customer loans for the shop counter.",
         lang: "en",
         start_url: "/",

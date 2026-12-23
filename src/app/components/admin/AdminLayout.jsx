@@ -48,7 +48,7 @@ const navItems = [
 ];
 
 function AdminLayout() {
-  const { t, isOnline, pendingSync } = useApp();
+  const { t, isOnline, pendingSync, storeInfo } = useApp();
   const { profile, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -118,7 +118,7 @@ function AdminLayout() {
             <ShoppingBasket size={20} className="text-emerald-950" />
           </div>
           <div>
-            <p className="font-bold text-emerald-950 text-base leading-tight">{t("appName")}</p>
+            <p className="font-bold text-emerald-950 text-base leading-tight break-words">{storeInfo.name}</p>
             <p className="text-emerald-900 text-xs">Admin Panel</p>
           </div>
         </div>
