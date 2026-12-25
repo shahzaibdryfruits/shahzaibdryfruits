@@ -1,4 +1,5 @@
-import { DEFAULT_SHOP_NAME, shopName, shopTheme, applyShopTheme, loadShopBranding, cacheShopBranding } from "../utils/shopBranding.js";
+import { SHOP_CONFIG } from "../../shop.config.js";
+import { shopName, shopTheme, applyShopTheme, loadShopBranding, cacheShopBranding } from "../utils/shopBranding.js";
 import { normalizeRemainingItems } from "../utils/remainingItems.js";
 import { planReceiptTransfer } from "../utils/receiptTransfer.js";
 import { makeWhatsAppRequest, receiptRecipient, whatsappQueueEntry } from "../utils/whatsappReceipt.js";
@@ -37,12 +38,7 @@ import i18n from "../../i18n/i18n.js"
 import { makePurchaseEntry, normalizePurchases, removePurchase, updatePurchase, validatePurchase } from "../utils/purchases.js";
 import { isOnlineTender, planLoanEntryDelete, planPaymentDelete, planPaymentEdit } from "../utils/loanCorrections.js";
 
-const DEFAULT_STORE_INFO = {
-  name: DEFAULT_SHOP_NAME,
-  themeColor: "yellow",
-  address: "",
-  phone: ""
-};
+const DEFAULT_STORE_INFO = SHOP_CONFIG.storeInfo;
 const DEFAULT_PRINTER_SETTINGS = {
   paperSize: "80mm",
   header: "Thank you for shopping!",

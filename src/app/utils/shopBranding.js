@@ -1,4 +1,6 @@
-export const DEFAULT_SHOP_NAME = "Basheer Gull Dry Fruits";
+import { SHOP_CONFIG } from "../../shop.config.js";
+
+export const DEFAULT_SHOP_NAME = SHOP_CONFIG.storeInfo.name;
 
 export const SHOP_THEMES = [
   { id: "yellow", color: "#efbd16" },

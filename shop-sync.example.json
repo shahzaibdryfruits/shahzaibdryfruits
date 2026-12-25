@@ -1,0 +1,23 @@
+{
+  "stateDirectory": "/absolute/path/to/shared-shop-sync-state",
+  "projects": [
+    {
+      "id": "zahid",
+      "path": "/absolute/path/to/groceryshop",
+      "branch": "devClaude",
+      "remote": "https://github.com/zahidshop/groceryshop.git"
+    },
+    {
+      "id": "sufyan",
+      "path": "/absolute/path/to/sufyangrocerysystem",
+      "branch": "dev/claude-",
+      "remote": "https://github.com/sufyanshop89/sufyangrocerysystem.git"
+    },
+    {
+      "id": "shahzaib",
+      "path": "/absolute/path/to/shahzaibdryfruits",
+      "branch": "main",
+      "remote": "https://github.com/shahzaibdryfruits/shahzaibdryfruits.git"
+    }
+  ]
+}

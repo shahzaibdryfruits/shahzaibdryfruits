@@ -646,3 +646,7 @@ We're excited you're using Smart Grocery POS. We're here to help your business s
 
 *Last Updated: June 2024*
 *Smart Grocery POS System - Making Store Management Simple*
+
+## Shared changes across shops
+
+Use `npm run sync:shops` to preview a shared-code edit and `npm run sync:shops -- --apply` to copy it to the other two shops. Shop databases and branding stay separate. See [shared code sync](docs/SHARED_CODE_SYNC.md) for setup, protected files and conflict handling.

@@ -15,7 +15,9 @@
     "whatsapp:gateway": "npm --prefix whatsapp-gateway start",
     "whatsapp:pair": "npm --prefix whatsapp-gateway run pair",
     "test:whatsapp:qr": "npm --prefix whatsapp-gateway test",
-    "whatsapp:check": "npm --prefix whatsapp-gateway run check:access"
+    "whatsapp:check": "npm --prefix whatsapp-gateway run check:access",
+    "sync:shops": "node scripts/sync-shops.mjs",
+    "sync:shops:init": "node scripts/sync-shops.mjs --init"
   },
   "dependencies": {
     "firebase": "^11.10.0",

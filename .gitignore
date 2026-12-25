@@ -22,3 +22,7 @@ whatsapp-gateway/data/
 # Workstation and deployment metadata
 .DS_Store
 .vercel/
+
+# Local shared-code sync configuration, baselines and backups
+shop-sync.local.json
+.shop-sync/
