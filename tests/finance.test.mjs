@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { actualCost, productCost, saleFinance, financeDifference, returnFinance, editedItemCost, inventoryValuation, zakatEstimate, reportPeriod } from "../src/app/utils/finance.js";
+import { actualCost, productCost, saleFinance, financeDifference, returnFinance, editedItemCost, inventoryValuation, zakatEstimate, reportPeriod, monthlyFinanceSummary } from "../src/app/utils/finance.js";
 
 test("unknown costs stay distinct from explicit zero and malformed rates", () => {
   for (const v of [null, undefined, "", " ", -1, "bad", Infinity, NaN]) assert.equal(actualCost(v), null);
@@ -78,4 +78,41 @@ test("report windows respect Pakistan midnight, leap years and year boundaries",
   assert.deepEqual(reportPeriod("sixMonths", now).keys, ["2026-08", "2026-09", "2026-10", "2026-11", "2026-12", "2027-01"]);
   assert.equal(reportPeriod("year", now).start, "2027-01-01");
   assert.equal(reportPeriod("month", new Date("2024-02-29T10:00:00Z")).keys.length, 29);
+});
+
+test("monthly dashboard sales and profit use the billed tier and saved cost, independently of collections", () => {
+  const finance = saleFinance([
+    { category: "gold", qty: 2.5, price: 110, unitCost: 100 },
+    { category: "premium", qty: 2, price: 105, unitCost: 100 },
+    { category: "standard", qty: 1, price: 102, unitCost: 100 }
+  ]);
+  const summary = monthlyFinanceSummary([{ period: "2026-12", ...finance, billCount: 1, revenue: 99999 }, { period: "2026-11", grossProfit: 50000 }], new Date("2026-12-25T08:00:00Z"));
+  assert.equal(summary.netGoodsSales, 587);
+  assert.equal(summary.costOfGoods, 550);
+  assert.equal(summary.grossProfit, 37);
+  assert.equal(summary.incomplete, false);
+  assert.equal(saleFinance([{ qty: 1, price: 110, unitCost: 100 }]).grossProfit, 10);
+  assert.equal(saleFinance([{ qty: 1, price: 110, unitCost: 10 }]).grossProfit, 100);
+});
+
+test("monthly dashboard preserves losses and return reversals and flags unknown/legacy profit", () => {
+  const sale = saleFinance([{ qty: 2, price: 110, unitCost: 100 }], 20);
+  const returned = returnFinance([{ qty: 1, lineRefund: 110, unitCost: 100 }]);
+  const row = Object.fromEntries(Object.keys(sale).map(key => [key, (sale[key] || 0) + (returned[key] || 0)]));
+  const now = new Date("2026-12-25T08:00:00Z");
+  const summary = monthlyFinanceSummary([{ period: "2026-12", ...row, billCount: 1 }], now);
+  assert.equal(summary.netGoodsSales, 90);
+  assert.equal(summary.costOfGoods, 100);
+  assert.equal(summary.grossProfit, -10);
+  for (const incomplete of [{ unvaluedLines: 1 }, { billCount: 2, trackedBillCount: 1 }, { untrackedReturns: 1 }]) {
+    assert.equal(monthlyFinanceSummary([{ period: "2026-12", ...incomplete }], now).incomplete, true);
+  }
+  assert.equal(monthlyFinanceSummary([{ period: "2026-12", ...saleFinance([{ qty: 1, price: 110, unitCost: null }]), billCount: 1 }], now).grossProfit, 0);
+});
+
+test("monthly dashboard rolls into the Pakistan calendar month even before UTC midnight", () => {
+  const rows = [{ period: "2026-12", grossProfit: 12 }, { period: "2027-01", grossProfit: 31 }];
+  assert.equal(monthlyFinanceSummary(rows, new Date("2026-12-31T18:59:59Z")).grossProfit, 12);
+  assert.equal(monthlyFinanceSummary(rows, new Date("2026-12-31T19:00:00Z")).grossProfit, 31);
+  assert.equal(monthlyFinanceSummary([], new Date("2026-12-31T19:00:00Z")).netGoodsSales, 0);
 });

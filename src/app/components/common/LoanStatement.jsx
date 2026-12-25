@@ -1,4 +1,5 @@
-import { buildLoanStatement, shortDate, signedMoney } from "../../utils/loanStatement.js";
+import { shortDate, signedMoney } from "../../utils/loanStatement.js";
+import { buildLoanStatementView, currentLoanBalance } from "../../utils/loanStatementRange.js";
 import { makeTr } from "../../utils/tr.js";
 
 const money = (value) => (Number(value) || 0).toLocaleString();
@@ -13,9 +14,12 @@ const show = (value) => (value == null || String(value).trim() === "" ? "—" : 
  * and its bill number, not a reprint of every basket. A year of trading has to
  * stay readable on a thermal roll.
  */
-function LoanStatementBody({ customer, storeInfo, printerSettings, t, isRTL }) {
+function LoanStatementBody({ customer, storeInfo, printerSettings, t, isRTL, dateRange = {}, balanceOnly = false }) {
   const tr = makeTr(t);
-  const { rows, totals, closing, reconciled } = buildLoanStatement(customer);
+  const currentBalance = currentLoanBalance(customer);
+  const { rows, totals, closing, reconciled, opening, filtered, estimated, start, end } = balanceOnly
+    ? { closing: currentBalance, filtered: false, reconciled: true }
+    : buildLoanStatementView(customer, dateRange);
   const startAlign = isRTL ? "text-right" : "text-left";
   const endAlign = isRTL ? "text-left" : "text-right";
   const storeCredit = Number(customer?.borrowedBalance) || 0;
@@ -40,7 +44,7 @@ function LoanStatementBody({ customer, storeInfo, printerSettings, t, isRTL }) {
 
       <div className="border-t-2 border-black" />
       <p className="text-center text-[14px] font-extrabold text-black py-1">
-        {tr("loanStatement", "Loan Statement")}
+        {balanceOnly ? tr("currentBalanceSlip", "Current Balance") : tr("loanStatement", "Loan Statement")}
       </p>
       <div className="border-t-2 border-black" />
 
@@ -69,6 +73,10 @@ function LoanStatementBody({ customer, storeInfo, printerSettings, t, isRTL }) {
             <td className={startAlign}>{tr("statementDate", "Statement Date")}</td>
             <td className={endAlign} dir="ltr">{new Date().toLocaleDateString("en-PK")}</td>
           </tr>
+          {filtered && <tr>
+            <td className={startAlign}>{tr("statementPeriod", "Period")}</td>
+            <td className={endAlign}><bdi>{start || tr("beginning", "Beginning")} — {end || tr("latest", "Latest")}</bdi></td>
+          </tr>}
           {customer?.loanDueDate && Number(customer.remainingLoan) > 0 && (
             <tr>
               <td className={startAlign}>{tr("dueDate", "Due Date")}</td>
@@ -78,6 +86,8 @@ function LoanStatementBody({ customer, storeInfo, printerSettings, t, isRTL }) {
         </tbody>
       </table>
 
+      {!balanceOnly && <>
+      {filtered && estimated && <p className="text-[10px] font-semibold text-black my-1">{tr("datedStatementEstimate", "Some older entries have no usable date or need a balance adjustment. Filtered balances use dated history only; the current remaining amount is shown separately.")}</p>}
       <div className="border-t-2 border-black" />
       <p className={`text-[12px] font-extrabold uppercase text-black py-1 ${startAlign}`}>
         {tr("accountHistory", "Account History")}
@@ -95,10 +105,14 @@ function LoanStatementBody({ customer, storeInfo, printerSettings, t, isRTL }) {
           </tr>
         </thead>
         <tbody>
+          {filtered && <tr className="border-b border-black font-bold">
+            <td colSpan={3} className={`py-1 ${startAlign}`}>{tr(estimated ? "recordedOpeningBalance" : "openingBalance", "Opening balance")}</td>
+            <td className={`py-1 ${endAlign}`} dir="ltr">{money(opening)}</td>
+          </tr>}
           {rows.length === 0 ? (
             <tr>
               <td colSpan={4} className="py-2 text-center font-semibold">
-                {tr("noLoanHistory", "No loan history yet.")}
+                {filtered ? tr("noHistoryInRange", "No activity in this date range.") : tr("noLoanHistory", "No loan history yet.")}
               </td>
             </tr>
           ) : (
@@ -142,18 +156,23 @@ function LoanStatementBody({ customer, storeInfo, printerSettings, t, isRTL }) {
           </tr>
         </tbody>
       </table>
+      </>}
 
       <div className="border-t-2 border-black" />
       <table className="w-full text-[15px] font-extrabold leading-tight my-1">
         <tbody>
           <tr>
-            <td className={startAlign}>{tr("remainingAmount", "Remaining")}</td>
+            <td className={startAlign}>{filtered ? tr(estimated ? "recordedClosingBalance" : "closingBalance", "Closing balance") : tr("currentRemainingAmount", "Current remaining amount")}</td>
             <td className={endAlign} dir="ltr">PKR {money(closing)}</td>
           </tr>
         </tbody>
       </table>
 
-      {storeCredit > 0 && (
+      {filtered && <div className="border-t border-black pt-1 flex justify-between gap-2 text-[12px] font-bold">
+        <span>{tr("currentRemainingAmount", "Current remaining amount")}</span><span dir="ltr">PKR {money(currentBalance)}</span>
+      </div>}
+
+      {!balanceOnly && storeCredit > 0 && (
         <>
           <div className="border-t border-black" />
           <table className="w-full text-[12px] font-bold leading-tight my-1">
@@ -167,7 +186,7 @@ function LoanStatementBody({ customer, storeInfo, printerSettings, t, isRTL }) {
         </>
       )}
 
-      {!reconciled && (
+      {!balanceOnly && !filtered && !reconciled && (
         <p className="text-[10px] font-semibold text-black pt-0.5">
           {tr(
             "statementAdjustmentNote",
@@ -185,22 +204,5 @@ function LoanStatementBody({ customer, storeInfo, printerSettings, t, isRTL }) {
   );
 }
 
-/** The WhatsApp caption that travels with the statement image. */
-function loanStatementMessage({ customer, storeInfo, t }) {
-  const tr = makeTr(t);
-  const { totals, closing } = buildLoanStatement(customer);
-  const lines = [
-    storeInfo?.name,
-    `${tr("loanStatement", "Loan Statement")} — ${customer?.name || ""}`,
-    `${tr("statementDate", "Statement Date")}: ${new Date().toLocaleDateString("en-PK")}`,
-    ""
-  ];
-  if (totals.purchased > 0) lines.push(`${tr("totalPurchased", "Total Purchased")}: PKR ${money(totals.purchased)}`);
-  if (totals.loanGiven > 0) lines.push(`${tr("loanGiven", "Loan Given")}: PKR ${money(totals.loanGiven)}`);
-  lines.push(`${tr("totalPaid", "Total Paid")}: PKR ${money(totals.paid)}`);
-  lines.push(`${tr("remainingAmount", "Remaining")}: PKR ${money(closing)}`);
-  if (customer?.loanDueDate && closing > 0) lines.push(`${tr("dueDate", "Due Date")}: ${customer.loanDueDate}`);
-  return lines.filter((line) => line != null).join("\n");
-}
-
-export { LoanStatementBody, loanStatementMessage };
+export { LoanStatementBody };
+export { loanStatementMessage } from "../../utils/loanStatementText.js";

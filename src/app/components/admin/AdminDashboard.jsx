@@ -1,6 +1,9 @@
 import { LoanReminderSummary } from "../common/LoanReminders.jsx";
 import { useLoanReminders } from "../../hooks/useLoanReminders.js";
 import { useNavigate } from "react-router";
+import { useEffect, useState } from "react";
+import { monthlyFinanceSummary, reportPeriod } from "../../utils/finance.js";
+import { MonthlyProfitPanel } from "./MonthlyProfitPanel.jsx";
 import { useApp, useLiveCollection } from "../../context/AppContext.jsx";
 import { usePagination, Pagination } from "../common/Pagination.jsx";
 import { DailySalePanel } from "../common/DailySalePanel.jsx";
@@ -87,6 +90,11 @@ function RevenueLineChart({ data }) {
 
 export function AdminDashboard() {
  const navigate = useNavigate();
+ const [now, setNow] = useState(() => new Date());
+ useEffect(() => {
+ const timer = window.setInterval(() => setNow(new Date()), 30000);
+ return () => window.clearInterval(timer);
+ }, []);
  const { t, products, customers } = useApp();
  const { reminders } = useLoanReminders(customers);
  // Today + month-to-date come from this month's bills (the DailySalePanel
@@ -106,7 +114,7 @@ export function AdminDashboard() {
  const loanPager = usePagination(activeLoanCustomers, 9);
  const totalLoan = activeLoanCustomers.reduce((sum, customer) => sum + customer.remainingLoan, 0);
 
- const today = new Date().toLocaleDateString("en-CA");
+ const today = reportPeriod("today", now).start;
  const thisMonth = today.slice(0, 7);
  const thisYear = today.slice(0, 4);
 
@@ -118,14 +126,15 @@ export function AdminDashboard() {
  rows.find((row) => row.period === period)?.revenue || 0;
 
  const monthlyRevenue = periodRevenue(salesMonthly, thisMonth);
+ const monthlyFinance = monthlyFinanceSummary(salesMonthly, now);
  const yearlyRevenue = periodRevenue(salesYearly, thisYear);
 
  const monthlyChartData = Array.from({ length: 6 }, (_, index) => {
- const date = new Date();
- date.setMonth(date.getMonth() - (5 - index));
+ const [year, month] = thisMonth.split("-").map(Number);
+ const date = new Date(Date.UTC(year, month - 1 - (5 - index), 1));
  return {
- month: date.toLocaleString("default", { month: "short" }),
- revenue: periodRevenue(salesMonthly, date.toLocaleDateString("en-CA").slice(0, 7))
+ month: date.toLocaleString("default", { month: "short", timeZone: "UTC" }),
+ revenue: periodRevenue(salesMonthly, date.toISOString().slice(0, 7))
  };
  });
  const hasRevenue = monthlyChartData.some((point) => point.revenue > 0) || dailyRevenue > 0;
@@ -156,6 +165,8 @@ export function AdminDashboard() {
  the counter is what came in, and what went out on credit. */}
  <DailySalePanel receipts={receipts} basePath="/admin" />
 
+ <MonthlyProfitPanel summary={monthlyFinance} onOpenReport={() => navigate("/admin/reports")} />
+
  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
  <StatCard
  title={t("totalProducts")}
@@ -180,7 +191,7 @@ export function AdminDashboard() {
  onClick={() => navigate("/admin/reports")}
  />
  <StatCard
- title={t("monthlyRevenue")}
+ title={t("monthlyCollections")}
  value={`PKR ${monthlyRevenue.toLocaleString()}`}
  icon={Calendar}
  gradient="bg-indigo-500"

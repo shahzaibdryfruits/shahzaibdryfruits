@@ -95,3 +95,17 @@ export function reportPeriod(period, now = new Date()) {
   });
   return { start: `${keys[0]}-01`, end: today, keys, daily: false };
 }
+
+// Read the existing period aggregates, not current product rates or the capped
+// receipt list. This includes credit sales and the original cost/tier on bills.
+export function monthlyFinanceSummary(summaries, now = new Date()) {
+  const period = reportPeriod("month", now).start.slice(0, 7);
+  const row = summaries.find((entry) => entry.period === period) || {};
+  const legacyBills = Math.max(0, (Number(row.billCount) || 0) - (Number(row.trackedBillCount) || 0));
+  return {
+    period,
+    ...Object.fromEntries(FINANCE_FIELDS.map((key) => [key, money(row[key])])),
+    legacyBills,
+    incomplete: (Number(row.unvaluedLines) || 0) > 0 || legacyBills > 0 || (Number(row.untrackedReturns) || 0) > 0
+  };
+}

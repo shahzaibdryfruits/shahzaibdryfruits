@@ -26,5 +26,6 @@
   "processDescription": "Process sales & payments",
   "browseCustomers": "Browse customers and loan history",
   "printViewReceipts": "Print & view receipts",
-  "open": "Open"
+  "open": "Open",
+  "monthlyCollections": "Monthly collections"
 }

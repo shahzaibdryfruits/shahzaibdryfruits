@@ -33,5 +33,7 @@
   "addToCart": "Add to Cart",
   "unitsInStock": "units in stock",
   "noProductsFound": "No products found",
-  "tryDifferentSearch": "Try a different search"
+  "tryDifferentSearch": "Try a different search",
+  "categoryOptional": "Category (optional)",
+  "categoryPlaceholder": "e.g. Beverages"
 }

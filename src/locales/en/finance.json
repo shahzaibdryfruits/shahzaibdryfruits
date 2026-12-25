@@ -93,5 +93,11 @@
   "costBasisWarning": "This cost-based amount is for planning. Business-stock Zakat guidance generally uses current market value, which can differ from purchase cost. Check your valuation and deductible debts with a trusted scholar before payment.",
   "marketBasisHelp": "Use a tier that reflects the current market value of your stock. Add your other Zakatable wealth and review deductible debts under the guidance you follow. This is an estimate, not a ruling.",
   "zakatSource": "Read Islamic Relief's Zakat guidance",
-  "unvaluedAmount": "Net recorded sales without a purchase cost: {{amount}}. Their profit is excluded."
+  "unvaluedAmount": "Net recorded sales without a purchase cost: {{amount}}. Their profit is excluded.",
+  "monthlySalesProfit": "This month’s sales & profit",
+  "monthlySalesRevenue": "Monthly sales revenue",
+  "monthlyGrossProfit": "Monthly gross profit",
+  "monthlyRecordedProfit": "Recorded monthly profit",
+  "monthlyProfitHelp": "Uses the actual Gold, Premium or Standard/Silver price charged, less the purchase cost saved on each bill. After discounts and returns, before shop expenses.",
+  "viewProfitReport": "View profit report"
 }

@@ -68,7 +68,6 @@ const emptyForm = (initialName = "") => ({
 function validate(form) {
   const errs = {};
   if (!form.name.trim()) errs.name = "Required";
-  if (!form.category.trim()) errs.category = "Required";
   if (form.contactNumber.trim() && !/^[0-9+\-\s()]{7,15}$/.test(form.contactNumber.trim()))
     errs.contactNumber = "Invalid number";
   // Unit size is optional (a plain single-piece product needs no content size).
@@ -313,6 +312,7 @@ function PricingSection({ title, hint, icon, accentClasses, quantityLabel, quant
 
 // ── Bottom Sheet Form ──────────────────────────
 function ProductModal({ open, onClose, editingProduct, onSave, saving, initialName = "" }) {
+  const { t: pt } = useTranslation("products");
   const [form, setForm] = useState(() => emptyForm(initialName));
   const [errs, setErrs] = useState({});
   // Deletions are reported separately from the list, because the save merges
@@ -435,8 +435,8 @@ function ProductModal({ open, onClose, editingProduct, onSave, saving, initialNa
                 <Inp placeholder="e.g. Organic Green Tea" value={form.name} onChange={e => set("name", e.target.value)} error={errs.name} />
               </Field>
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Category *" error={errs.category}>
-                  <Inp placeholder="Beverages" value={form.category} onChange={e => set("category", e.target.value)} error={errs.category} />
+                <Field label={pt("categoryOptional")}>
+                  <Inp aria-label={pt("categoryOptional")} placeholder={pt("categoryPlaceholder")} value={form.category} onChange={e => set("category", e.target.value)} />
                 </Field>
                 <Field label="Flavor">
                   <Inp placeholder="Mint" value={form.flavor} onChange={e => set("flavor", e.target.value)} />

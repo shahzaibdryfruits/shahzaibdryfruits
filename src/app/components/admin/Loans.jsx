@@ -15,6 +15,8 @@ import { usePagination, Pagination } from "../common/Pagination.jsx";
 import { printThermal } from "../../services/receiptService.js";
 import { ShareSheet, PrintArea } from "../common/ShareSheet.jsx";
 import { LoanStatementBody, loanStatementMessage } from "../common/LoanStatement.jsx";
+import { LoanHistoryFilters } from "../common/LoanHistoryFilters.jsx";
+import { filterLoanHistory, statementRange } from "../../utils/loanStatementRange.js";
 import { makeTr } from "../../utils/tr.js";
 import { isOnlineTender, loanEntryAmount, loanEntryDeleteProblem, paymentAmountProblem, paymentLoanEffect, repaymentMoneyDelta } from "../../utils/loanCorrections.js";
 import {
@@ -115,6 +117,9 @@ function Loans() {
  // bill or payment lands from the till.
  const [searchParams, setSearchParams] = useSearchParams();
  const [selectedId, setSelectedId] = useState(searchParams.get("customer"));
+ const [historyRange, setHistoryRange] = useState({ start: "", end: "" });
+ const historyRangeInfo = statementRange(historyRange);
+ useEffect(() => { setHistoryRange({ start: "", end: "" }); }, [selectedId]);
  const { reminders, today } = useLoanReminders(customers);
  const reminderFilter = searchParams.get("reminder") || "all";
  useEffect(() => {
@@ -168,14 +173,14 @@ function Loans() {
  // rides along with it. The customer's phone is passed through so the desktop
  // fallback can open the right wa.me chat.
  const openStatementShare = (customer) => {
- if (!customer) return;
+ if (!customer || historyRangeInfo.error) return;
  setShareTarget({
  elementId: "loan-print-area",
  title: `${tr("shareStatement", "Share statement")} — ${customer.name}`,
  subtitle: `${[customer.phone, customer.phone2].filter(Boolean).join(" / ") || "—"} · ${tr("remainingAmount", "Remaining")} PKR ${money(customer.remainingLoan)}`,
- filenameBase: `loan-statement-${customer.id}`,
+ filenameBase: `loan-statement-${customer.id}${historyRangeInfo.active ? `-${historyRange.start || "beginning"}-${historyRange.end || "latest"}` : ""}`,
  shareTitle: `${storeInfo?.name} — ${tr("loanStatement", "Loan Statement")}`,
- message: loanStatementMessage({ customer, storeInfo, t }),
+ message: loanStatementMessage({ customer, storeInfo, t, dateRange: historyRange }),
  phone: customer.phone || "",
  phone2: customer.phone2 || ""
  });
@@ -257,7 +262,10 @@ function Loans() {
  const loanFormCustomer = !editingLoanId && loanForm.id
  ? customers.find((c) => c.id === loanForm.id) || null
  : null;
- const billsPager = usePagination(selected?.bills || [], 8);
+ const visibleBills = useMemo(() => historyRangeInfo.error ? [] : filterLoanHistory(selected?.bills || [], historyRange), [selected?.bills, historyRange]);
+ const visibleBorrowHistory = useMemo(() => historyRangeInfo.error ? [] : filterLoanHistory(selected?.borrowHistory || [], historyRange), [selected?.borrowHistory, historyRange]);
+ const billsPager = usePagination(visibleBills, 8);
+ useEffect(() => { billsPager.setPage(1); setExpandedBillId(null); }, [selectedId, historyRange]);
  const borrowCustomer = customers.find((c) => c.id === borrowForm.customerId) || null;
  const totalOutstanding = customers.reduce(
  (sum, c) => sum + Number(c.remainingLoan || 0), 0
@@ -904,29 +912,35 @@ function Loans() {
  {selected && (
  <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
  <div className="bg-white rounded-3xl shadow-2xl w-full max-w-lg p-4 sm:p-6 max-h-[92vh] overflow-y-auto">
- <div className="flex items-center justify-between mb-5">
+ <div className="flex items-start justify-between gap-3 mb-5">
  <div>
  <h2 className="text-xl font-extrabold text-gray-900">{selected.name}</h2>
  <p className="text-gray-400 text-sm mt-0.5">{selected.id} · {([selected.phone, selected.phone2].filter(Boolean).join(" / ") || "—")} · {displayText(selected.location)}</p>
  </div>
  <div className="flex items-center gap-2">
- <button onClick={() => printThermal("loan-print-area")} className="flex items-center gap-1.5 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold" title="Print loan record"><Printer size={15} /> {t("print")}</button>
- <button onClick={() => openStatementShare(selected)} className="flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-200 hover:bg-gray-50 text-gray-800 rounded-xl text-sm font-bold" title="Share loan statement"><Share2 size={15} /> {tr("share", "Share")}</button>
  <button onClick={() => { setSelectedId(null); setExpandedBillId(null); }} className="w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-xl flex items-center justify-center"><X size={18} /></button>
  </div>
  </div>
 
+ <LoanHistoryFilters key={selected.id} range={historyRange} onChange={setHistoryRange}
+ onPrint={() => { if (!historyRangeInfo.error) printThermal("loan-print-area"); }}
+ onShare={() => openStatementShare(selected)} onPrintBalance={() => printThermal("loan-balance-print-area")} />
+
  {/* Printable + shareable loan statement (80mm thermal). Parked off-screen
  rather than `hidden`: the share path rasterises this node, which needs a
  real layout box. See PrintArea. */}
- <PrintArea id="loan-print-area" isRTL={isRTL}>
+ {!historyRangeInfo.error && <PrintArea id="loan-print-area" isRTL={isRTL}>
  <LoanStatementBody
  customer={selected}
  storeInfo={storeInfo}
  printerSettings={printerSettings}
  t={t}
  isRTL={isRTL}
+ dateRange={historyRange}
  />
+ </PrintArea>}
+ <PrintArea id="loan-balance-print-area" isRTL={isRTL}>
+ <LoanStatementBody customer={selected} storeInfo={storeInfo} printerSettings={printerSettings} t={t} isRTL={isRTL} balanceOnly />
  </PrintArea>
  <div className="grid grid-cols-2 gap-3 mb-5">
  <div className="bg-emerald-50 rounded-2xl p-3 text-center">
@@ -952,10 +966,10 @@ function Loans() {
  <button onClick={() => openAddMore(selected)} className="flex-shrink-0 flex items-center gap-1 px-2.5 py-1.5 text-red-700 bg-white border border-red-100 hover:bg-red-50 rounded-lg transition-colors text-xs font-bold"><PlusCircle size={14} /> {tr("startNewLoan", "New Loan")}</button>
  </div>
  )}
- <h3 className="font-bold text-gray-700 mb-3">{t("paymentHistory")}</h3>
+ <div className="flex items-center justify-between gap-2 mb-3"><h3 className="font-bold text-gray-700">{t("paymentHistory")}</h3><span className="text-xs text-gray-500">{t("matchingHistory", { count: visibleBills.length })}</span></div>
  <div className="space-y-2 max-h-60 overflow-y-auto">
- {(selected.bills || []).length === 0 ? (
- <p className="text-center py-8 text-gray-400 text-sm">No payment history found.</p>
+ {visibleBills.length === 0 ? (
+ <p className="text-center py-8 text-gray-400 text-sm">{historyRangeInfo.error ? t(historyRangeInfo.error) : historyRangeInfo.active ? t("noHistoryInRange") : t("noLoanHistory")}</p>
  ) : (
  billsPager.pageItems.map((bill) => {
  const type = bill.type || "Bill";
@@ -1113,10 +1127,10 @@ function Loans() {
  <span className="font-extrabold text-purple-600">PKR {money(selected.borrowedBalance)}</span>
  </div>
  <div className="space-y-2 max-h-56 overflow-y-auto">
- {(selected.borrowHistory || []).length === 0 ? (
- <p className="text-center py-6 text-gray-400 text-sm">No credit history found.</p>
+ {visibleBorrowHistory.length === 0 ? (
+ <p className="text-center py-6 text-gray-400 text-sm">{historyRangeInfo.active ? t("noHistoryInRange") : t("noLoanHistory")}</p>
  ) : (
- (selected.borrowHistory || []).map((entry) => {
+ visibleBorrowHistory.map((entry) => {
  const isCredit = Number(entry.amount || 0) >= 0;
  return (
  <div key={entry.id} className="bg-purple-50/60 border border-purple-100 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">

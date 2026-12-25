@@ -20,5 +20,7 @@
   "standard": "معیاری",
   "premium": "پریمیم",
   "gold": "گولڈ",
-  "priceCategory": "قیمت زمرہ"
+  "priceCategory": "قیمت زمرہ",
+  "categoryOptional": "کیٹیگری (اختیاری)",
+  "categoryPlaceholder": "مثلاً مشروبات"
 }
