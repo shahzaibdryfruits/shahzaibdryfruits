@@ -18,6 +18,8 @@ import { LoanStatementBody } from "../common/LoanStatement.jsx";
 import { LoanHistoryFilters } from "../common/LoanHistoryFilters.jsx";
 import { filterLoanHistory, statementRange } from "../../utils/loanStatementRange.js";
 import { prepareLoanStatementShare } from "../../utils/loanStatementText.js";
+import { CustomerBillReceipt } from "../common/CustomerBillReceipt.jsx";
+import { isSaleHistoryEntry } from "../../utils/receiptLookup.js";
 import { makeTr } from "../../utils/tr.js";
 import { isOnlineTender, loanEntryAmount, loanEntryDeleteProblem, paymentAmountProblem, paymentLoanEffect, repaymentMoneyDelta } from "../../utils/loanCorrections.js";
 import {
@@ -150,6 +152,7 @@ function Loans() {
  const [paySlipTarget, setPaySlipTarget] = useState(null);
  const [addMoreForm, setAddMoreForm] = useState({ amount: "", notes: "", date: "" });
  const [expandedBillId, setExpandedBillId] = useState(null);
+ const [billReceiptTarget, setBillReceiptTarget] = useState(null);
  const [editEntryTarget, setEditEntryTarget] = useState(null); // loan history entry being corrected
  const [editEntryForm, setEditEntryForm] = useState({ amount: "", reason: "" });
  // Recorded repayments can be corrected, and payments or loans deleted, but
@@ -1025,6 +1028,10 @@ function Loans() {
 
  {expanded && (
  <div className="px-3 pb-3 border-t border-gray-200 pt-2.5 space-y-2.5">
+ {isSaleHistoryEntry(bill) && <button type="button" onClick={() => setBillReceiptTarget({ customer: selected, entry: bill })}
+ className="w-full flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white hover:bg-emerald-50 text-emerald-800 px-3 py-3 text-sm font-bold">
+ <Printer size={15} /><Share2 size={15} />{t("printShareHistoryReceipt")}
+ </button>}
  <div className="grid grid-cols-2 gap-2 text-xs">
  <div><span className="text-gray-400">Type</span><p className="font-semibold text-gray-700">{label}</p></div>
  <div><span className="text-gray-400">{t("date")}</span><p className="font-semibold text-gray-700">{displayText(bill.date)}</p></div>
@@ -1736,6 +1743,8 @@ function Loans() {
  </div>
  </div>
  )}
+
+ {billReceiptTarget && <CustomerBillReceipt {...billReceiptTarget} storeInfo={storeInfo} printerSettings={printerSettings} t={t} isRTL={isRTL} onClose={() => setBillReceiptTarget(null)} />}
 
  {/* One sheet for every slip on this screen — the target carries the node id
  and the caption, so nothing here needs to know which slip it is. */}

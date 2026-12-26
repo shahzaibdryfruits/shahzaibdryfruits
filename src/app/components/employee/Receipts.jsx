@@ -1,5 +1,7 @@
 import { TransferBillModal } from "./TransferBillModal.jsx";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useReceiptNumberSearch } from "../../hooks/useReceiptNumberSearch.js";
+import { mergeReceiptResults, receiptMatchesSearch } from "../../utils/receiptLookup.js";
 import { useSearchParams } from "react-router";
 import { useApp, useLiveCollection } from "../../context/AppContext.jsx";
 import { buildReceiptRecord } from "../../services/receiptService.js";
@@ -24,6 +26,8 @@ function Receipts() {
   const [transferring, setTransferring] = useState(null);
   const [editing, setEditing] = useState(null);
   const [query, setQuery] = useState("");
+  const lookup = useReceiptNumberSearch(query);
+  const candidates = useMemo(() => mergeReceiptResults(receipts, lookup.receipts, query), [receipts, lookup.receipts, query]);
   // Set when arriving from a dashboard tile ("today's cash sales"), so the
   // drill-down lands on exactly the bills behind the number that was tapped.
   const [params, setParams] = useSearchParams();
@@ -33,8 +37,7 @@ function Receipts() {
   // Finding one old bill among hundreds is the whole job of this screen, and
   // paging through 12 at a time on a phone is not a way to do it.
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return receipts.filter((item) => {
+    return candidates.filter((item) => {
       if (dateFilter && item.date !== dateFilter) return false;
       if (tenderFilter === "cash" && !(Number(item.cashPaid) > 0)) return false;
       if (tenderFilter === "online" && !(Number(item.onlinePaid) > 0)) return false;
@@ -42,16 +45,9 @@ function Receipts() {
         const settled = (Number(item.cashPaid) || 0) + (Number(item.onlinePaid) || 0) + (Number(item.borrowDeduction) || 0);
         if (!((Number(item.netSubtotal) || 0) - settled > 0)) return false;
       }
-      if (!q) return true;
-      return (
-        (item.customerName || "").toLowerCase().includes(q) ||
-        String(item.billNumber ?? "").includes(q) ||
-        (item.date || "").includes(q) ||
-        (item.customerPhone || "").includes(q) ||
-        (item.customerPhone2 || "").includes(q)
-      );
+      return receiptMatchesSearch(item, query);
     });
-  }, [receipts, query, dateFilter, tenderFilter]);
+  }, [candidates, query, dateFilter, tenderFilter]);
 
   // Must reproduce the dashboard tile's arithmetic exactly, or tapping a
   // figure would land on a different one. In particular it sums `netSubtotal`
@@ -75,44 +71,55 @@ function Receipts() {
   const TenderIcon = TENDER_ICON[tenderFilter];
 
   const pager = usePagination(filtered, 12);
+  useEffect(() => { pager.setPage(1); }, [query, dateFilter, tenderFilter]);
 
   const viewingReceipt = useMemo(() => {
     if (!viewing) return null;
-    return buildReceiptRecord(viewing, {
-      generatedAt: viewing.generatedAt || viewing.createdAt || new Date().toISOString()
+    const current = candidates.find(item => item.id === viewing.id) || viewing;
+    const preview = buildReceiptRecord(current, {
+      generatedAt: current.generatedAt || current.createdAt || current.date || new Date().toISOString()
     });
-  }, [viewing]);
+    // A date-only legacy bill has no recorded time. Never stamp it with the
+    // current date/time merely because the owner is reprinting it today.
+    return !current.generatedAt && !current.createdAt ? { ...preview, displayDate: current.date, displayTime: "" } : preview;
+  }, [viewing, candidates]);
 
   return (
     <div className="space-y-4 sm:space-y-5">
       <div>
         <h1 className="text-xl sm:text-2xl font-bold text-gray-800">{t("receipts")}</h1>
         <p className="text-xs sm:text-sm text-gray-400 mt-0.5">
-          {receipts.length} {receipts.length === 1 ? "bill" : "bills"}
+          {t("recentReceiptsCount", { count: receipts.length })}
         </p>
       </div>
 
-      {receipts.length > 0 && (
+      <>
         <div className="relative">
           <Search size={15} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by customer, bill no. or date…"
+            placeholder={t("receiptSearchPlaceholder")}
+            aria-label={t("receiptSearchPlaceholder")}
             className="w-full ps-10 pe-10 py-3 bg-white border border-gray-200 rounded-2xl text-sm shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 focus:outline-none"
           />
           {query && (
             <button
               onClick={() => setQuery("")}
-              aria-label="Clear search"
+              aria-label={t("clearSearch")}
               className="absolute end-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-300 transition-colors"
             >
               <X size={12} />
             </button>
           )}
         </div>
-      )}
+        <p className="text-xs text-gray-500">{t("receiptArchiveSearchHint")}</p>
+        {lookup.pending && <p role="status" className="text-sm text-emerald-700">{t("receiptArchiveSearching")}</p>}
+        {lookup.failed && <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 flex items-center justify-between gap-3">
+          <span>{t("receiptArchiveSearchFailed")}</span><button type="button" onClick={lookup.retry} className="font-bold underline shrink-0">{t("retryReceiptLookup")}</button>
+        </div>}
+      </>
 
       {/* Arrived from a dashboard tile — say so plainly, show the total it adds
           up to, and make getting back out one tap. */}
@@ -140,7 +147,7 @@ function Receipts() {
         </div>
       )}
 
-      {receipts.length === 0 ? (
+      {!query.trim() && receipts.length === 0 ? (
         <div className="text-center py-20 text-gray-400">
           <Receipt size={48} className="mx-auto mb-3 opacity-30" />
           <p>{t("noReceipts")}</p>
@@ -150,9 +157,10 @@ function Receipts() {
         <div className="text-center py-16 text-gray-400">
           <Search size={36} className="mx-auto mb-3 opacity-30" />
           <p className="font-semibold">
-            {query.trim() ? `No bills match "${query.trim()}"` : "No bills for this filter"}
+            {lookup.pending ? t("receiptArchiveSearching") : lookup.failed ? t("receiptArchiveSearchFailed") : query.trim() ? t("noReceiptSearchMatch", { query: query.trim() }) : t("noReceiptsForFilter")}
           </p>
-          <p className="text-sm mt-1 text-gray-300">Try a customer name, bill number or date</p>
+          <p className="text-sm mt-1 text-gray-500">{t("receiptArchiveSearchHint")}</p>
+          {(dateFilter || tenderFilter) && <button type="button" onClick={() => setParams({}, { replace: true })} className="mt-3 text-sm font-bold text-emerald-700 underline">{t("searchReceiptsWithoutFilters")}</button>}
         </div>
       ) : (
         <div className="space-y-2.5 sm:space-y-3">
@@ -265,9 +273,9 @@ function Receipts() {
           printerSettings={printerSettings}
           onClose={() => setViewing(null)}
           onEdit={
-            Number(viewing?.returnTotal) > 0
+            Number(viewingReceipt.returnTotal) > 0
               ? undefined
-              : () => { setEditing(viewing); setViewing(null); }
+              : () => { setEditing(viewingReceipt); setViewing(null); }
           }
           t={t}
           isRTL={isRTL}

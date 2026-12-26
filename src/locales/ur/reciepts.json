@@ -49,5 +49,14 @@
   "unit_Liter": "لیٹر",
   "unit_Milliliter": "ملی لیٹر",
   "remainingItems": "بقایا سامان",
-  "remainingItemsHint": "قیمتیں صرف معلومات کے لیے؛ بل کی رقم میں شامل نہیں"
+  "remainingItemsHint": "قیمتیں صرف معلومات کے لیے؛ بل کی رقم میں شامل نہیں",
+  "recentReceiptsCount": "حالیہ بل: {{count}}",
+  "receiptSearchPlaceholder": "گاہک، بل نمبر یا تاریخ تلاش کریں…",
+  "receiptArchiveSearchHint": "پرانی رسید تلاش کرنے کے لیے مکمل بل نمبر درج کریں۔",
+  "receiptArchiveSearching": "محفوظ رسید کا نمبر تلاش کیا جا رہا ہے…",
+  "receiptArchiveSearchFailed": "محفوظ رسیدوں میں تلاش مکمل نہیں ہو سکی۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔",
+  "retryReceiptLookup": "دوبارہ کوشش کریں",
+  "noReceiptSearchMatch": "“{{query}}” سے کوئی رسید نہیں ملی۔",
+  "noReceiptsForFilter": "ان فلٹرز کے مطابق کوئی رسید نہیں ملی۔",
+  "searchReceiptsWithoutFilters": "تاریخ اور ادائیگی کے فلٹر ہٹا کر تمام رسیدیں تلاش کریں"
 }

@@ -118,5 +118,15 @@
   "noHistoryInRange": "منتخب تاریخوں میں کوئی اندراج نہیں۔",
   "datedStatementEstimate": "کچھ پرانے اندراجات کی درست تاریخ موجود نہیں یا بقایا میں تصحیح درکار ہے۔ منتخب مدت کا بقایا صرف تاریخ والے ریکارڈ سے بنتا ہے؛ موجودہ بقایا الگ دکھایا گیا ہے۔",
   "paidOnBill": "بل پر وصولی",
-  "statementAdjustment": "تصحیح"
+  "statementAdjustment": "تصحیح",
+  "printShareHistoryReceipt": "رسید پرنٹ / شیئر کریں",
+  "loadingHistoryReceipt": "محفوظ رسید کھولی جا رہی ہے…",
+  "historyReceiptUnavailable": "اصل محفوظ رسید نہیں مل سکی۔",
+  "historyReceiptDeleted": "یہ رسید حذف ہو چکی ہے۔",
+  "historyReceiptMoved": "یہ رسید اب دوسرے گاہک کے کھاتے میں ہے۔ اس کھاتے کی ہسٹری تازہ کریں۔",
+  "historyReceiptMismatch": "ہسٹری کا یہ اندراج محفوظ رسید سے مطابقت نہیں رکھتا۔",
+  "historyReceiptAmbiguous": "اس نمبر کی ایک سے زیادہ رسیدیں ہیں۔ رسیدوں میں جا کر درست بل منتخب کریں۔",
+  "historyReceiptLoadFailed": "رسید نہیں کھل سکی۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔",
+  "historyNotSaleReceipt": "کھاتے کی ہسٹری سے فروخت کی رسید منتخب کریں۔",
+  "historyReceiptOriginalOnly": "درست سامان اور رقم اصل محفوظ بل سے لی جاتی ہے۔ کھاتے کی اسٹیٹمنٹ اب بھی پرنٹ یا شیئر کی جا سکتی ہے۔"
 }

@@ -118,5 +118,15 @@
   "noHistoryInRange": "No activity in this date range.",
   "datedStatementEstimate": "Some older entries have no usable date or need a balance adjustment. Filtered balances use dated history only; the current remaining amount is shown separately.",
   "paidOnBill": "Paid on bill",
-  "statementAdjustment": "Adjustment"
+  "statementAdjustment": "Adjustment",
+  "printShareHistoryReceipt": "Print / Share receipt",
+  "loadingHistoryReceipt": "Opening the saved receipt…",
+  "historyReceiptUnavailable": "The original saved receipt could not be found.",
+  "historyReceiptDeleted": "This receipt has been deleted.",
+  "historyReceiptMoved": "This receipt is now linked to a different customer. Refresh this account’s history.",
+  "historyReceiptMismatch": "This history entry does not match the saved receipt.",
+  "historyReceiptAmbiguous": "More than one receipt matches this number. Open Receipts to select the correct bill.",
+  "historyReceiptLoadFailed": "Could not open the receipt. Check your connection and try again.",
+  "historyNotSaleReceipt": "Choose a sale receipt from the account history.",
+  "historyReceiptOriginalOnly": "The original saved bill supplies the exact items and amounts. You can still print or share the account statement."
 }

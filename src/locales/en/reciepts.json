@@ -38,5 +38,14 @@
   "paidFromBorrowed": "Paid from Borrowed",
   "borrowedBalance": "Borrowed Balance",
   "remainingItems": "Remaining items",
-  "remainingItemsHint": "Reference prices only; excluded from bill total"
+  "remainingItemsHint": "Reference prices only; excluded from bill total",
+  "recentReceiptsCount": "Recent bills: {{count}}",
+  "receiptSearchPlaceholder": "Search customer, bill number or date…",
+  "receiptArchiveSearchHint": "Enter the full bill number to find older receipts too.",
+  "receiptArchiveSearching": "Looking up the saved receipt number…",
+  "receiptArchiveSearchFailed": "Could not complete the saved-receipt search. Check your connection and try again.",
+  "retryReceiptLookup": "Try again",
+  "noReceiptSearchMatch": "No receipts match “{{query}}”.",
+  "noReceiptsForFilter": "No receipts match these filters.",
+  "searchReceiptsWithoutFilters": "Clear date/payment filters and search all receipts"
 }
