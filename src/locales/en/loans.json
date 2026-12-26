@@ -116,5 +116,7 @@
   "currentRemainingAmount": "Current remaining amount",
   "currentBalanceSlip": "Current Balance",
   "noHistoryInRange": "No activity in this date range.",
-  "datedStatementEstimate": "Some older entries have no usable date or need a balance adjustment. Filtered balances use dated history only; the current remaining amount is shown separately."
+  "datedStatementEstimate": "Some older entries have no usable date or need a balance adjustment. Filtered balances use dated history only; the current remaining amount is shown separately.",
+  "paidOnBill": "Paid on bill",
+  "statementAdjustment": "Adjustment"
 }

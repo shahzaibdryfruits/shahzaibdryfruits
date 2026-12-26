@@ -14,9 +14,10 @@ import { useApp } from "../../context/AppContext.jsx";
 import { usePagination, Pagination } from "../common/Pagination.jsx";
 import { printThermal } from "../../services/receiptService.js";
 import { ShareSheet, PrintArea } from "../common/ShareSheet.jsx";
-import { LoanStatementBody, loanStatementMessage } from "../common/LoanStatement.jsx";
+import { LoanStatementBody } from "../common/LoanStatement.jsx";
 import { LoanHistoryFilters } from "../common/LoanHistoryFilters.jsx";
 import { filterLoanHistory, statementRange } from "../../utils/loanStatementRange.js";
+import { prepareLoanStatementShare } from "../../utils/loanStatementText.js";
 import { makeTr } from "../../utils/tr.js";
 import { isOnlineTender, loanEntryAmount, loanEntryDeleteProblem, paymentAmountProblem, paymentLoanEffect, repaymentMoneyDelta } from "../../utils/loanCorrections.js";
 import {
@@ -174,13 +175,16 @@ function Loans() {
  // fallback can open the right wa.me chat.
  const openStatementShare = (customer) => {
  if (!customer || historyRangeInfo.error) return;
+ const statement = prepareLoanStatementShare({ customer, storeInfo, printerSettings, dateRange: historyRange, isRTL, t });
+ const period = historyRangeInfo.active ? `${tr("statementPeriod", "Period")}: ${historyRange.start || tr("beginning", "Beginning")} — ${historyRange.end || tr("latest", "Latest")}` : tr("allHistory", "All history");
  setShareTarget({
- elementId: "loan-print-area",
+ elementId: "loan-share-print-area",
  title: `${tr("shareStatement", "Share statement")} — ${customer.name}`,
- subtitle: `${[customer.phone, customer.phone2].filter(Boolean).join(" / ") || "—"} · ${tr("remainingAmount", "Remaining")} PKR ${money(customer.remainingLoan)}`,
+ subtitle: `${period} · ${tr("currentRemainingAmount", "Current remaining amount")} PKR ${money(customer.remainingLoan)}`,
  filenameBase: `loan-statement-${customer.id}${historyRangeInfo.active ? `-${historyRange.start || "beginning"}-${historyRange.end || "latest"}` : ""}`,
  shareTitle: `${storeInfo?.name} — ${tr("loanStatement", "Loan Statement")}`,
- message: loanStatementMessage({ customer, storeInfo, t, dateRange: historyRange }),
+ message: statement.message,
+ statementSnapshot: statement.snapshot,
  phone: customer.phone || "",
  phone2: customer.phone2 || ""
  });
@@ -1736,6 +1740,10 @@ function Loans() {
  {/* One sheet for every slip on this screen — the target carries the node id
  and the caption, so nothing here needs to know which slip it is. */}
  {shareTarget && (
+ <>
+ {shareTarget.statementSnapshot && <PrintArea id="loan-share-print-area" isRTL={shareTarget.statementSnapshot.isRTL}>
+ <LoanStatementBody {...shareTarget.statementSnapshot} t={t} />
+ </PrintArea>}
  <ShareSheet
  elementId={shareTarget.elementId}
  title={shareTarget.title}
@@ -1748,6 +1756,7 @@ function Loans() {
  onClose={() => setShareTarget(null)}
  t={t}
  />
+ </>
  )}
  </div>
  );

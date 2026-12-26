@@ -1,6 +1,7 @@
 import { shortDate, signedMoney } from "../../utils/loanStatement.js";
 import { buildLoanStatementView, currentLoanBalance } from "../../utils/loanStatementRange.js";
 import { makeTr } from "../../utils/tr.js";
+import { loanStatementRowLabel } from "../../utils/loanStatementText.js";
 
 const money = (value) => (Number(value) || 0).toLocaleString();
 const show = (value) => (value == null || String(value).trim() === "" ? "—" : String(value));
@@ -14,7 +15,7 @@ const show = (value) => (value == null || String(value).trim() === "" ? "—" : 
  * and its bill number, not a reprint of every basket. A year of trading has to
  * stay readable on a thermal roll.
  */
-function LoanStatementBody({ customer, storeInfo, printerSettings, t, isRTL, dateRange = {}, balanceOnly = false }) {
+function LoanStatementBody({ customer, storeInfo, printerSettings, t, isRTL, dateRange = {}, balanceOnly = false, statementDate }) {
   const tr = makeTr(t);
   const currentBalance = currentLoanBalance(customer);
   const { rows, totals, closing, reconciled, opening, filtered, estimated, start, end } = balanceOnly
@@ -71,7 +72,7 @@ function LoanStatementBody({ customer, storeInfo, printerSettings, t, isRTL, dat
           )}
           <tr>
             <td className={startAlign}>{tr("statementDate", "Statement Date")}</td>
-            <td className={endAlign} dir="ltr">{new Date().toLocaleDateString("en-PK")}</td>
+            <td className={endAlign} dir="ltr">{statementDate || new Date().toLocaleDateString("en-PK")}</td>
           </tr>
           {filtered && <tr>
             <td className={startAlign}>{tr("statementPeriod", "Period")}</td>
@@ -120,7 +121,7 @@ function LoanStatementBody({ customer, storeInfo, printerSettings, t, isRTL, dat
               <tr key={row.key} className="border-b border-black align-top">
                 <td className={`py-0.5 font-bold ${startAlign}`} dir="ltr">{shortDate(row.date)}</td>
                 <td className={`py-0.5 font-bold ${startAlign}`}>
-                  {row.label}
+                  {loanStatementRowLabel(row, t)}
                   {row.detail && <span className="block font-normal text-[10px]">{row.detail}</span>}
                 </td>
                 <td className={`py-0.5 font-extrabold ${endAlign}`} dir="ltr">{signedMoney(row.movement)}</td>

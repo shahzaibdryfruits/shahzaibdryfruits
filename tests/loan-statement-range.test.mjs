@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildLoanStatement } from '../src/app/utils/loanStatement.js';
 import { buildLoanStatementView, filterLoanHistory, statementDateKey, statementRange, currentLoanBalance } from '../src/app/utils/loanStatementRange.js';
-import { loanStatementMessage } from '../src/app/utils/loanStatementText.js';
+import { loanStatementMessage, prepareLoanStatementShare } from '../src/app/utils/loanStatementText.js';
 
 const en = JSON.parse(readFileSync(new URL('../src/locales/en/loans.json', import.meta.url)));
 const tr = key => en[key] || key;
@@ -112,12 +112,52 @@ test('shared captions use exactly the selected totals; balance-only output uses 
   assert.match(text, /Total Purchased: PKR 500/);
   assert.match(text, /Closing balance: PKR 1,200/);
   assert.match(text, /Current remaining amount: PKR 1,500/);
+  assert.match(text, /10\/01\/26 · Bill #101/);
+  assert.match(text, /15\/01\/26 · Payment/);
+  assert.match(text, /20\/01\/26 · Return/);
+  assert.match(text, /Amount: − 200 PKR · Balance: PKR 1,300/);
+  assert.doesNotMatch(text, /outside-before|outside-after|01\/02\/26/);
   assert.doesNotMatch(text, /Loan Given:/);
   const balance = loanStatementMessage({ ...props, balanceOnly: true, dateRange: { start: 'invalid' } });
   assert.match(balance, /Current remaining amount: PKR 1,500/);
   assert.doesNotMatch(balance, /Total Paid|Total Purchased|Opening|Closing|Period:|Bill #/);
   assert.equal(currentLoanBalance({ remainingLoan: 0 }), 0);
   assert.equal(currentLoanBalance({ remainingLoan: -50 }), 0);
+});
+
+test('a shared statement freezes the account, date range, shop details and statement date together', () => {
+  const account = structuredClone(customer);
+  const range = { start: '2026-01-10', end: '2026-01-20' };
+  const storeInfo = { name: 'Original Shop' };
+  const printerSettings = { header: 'Original Header' };
+  const share = prepareLoanStatementShare({ customer: account, storeInfo, printerSettings, dateRange: range, t: tr, now: new Date('2026-12-25T09:00:00Z') });
+  account.remainingLoan = 9999;
+  account.bills[1].loanAdjustment = 999;
+  account.bills.push({ type: 'Loan Added', amountAdded: 5000, date: '2026-01-12' });
+  range.end = '2026-02-28';
+  storeInfo.name = 'Changed Shop';
+  printerSettings.header = 'Changed Header';
+  assert.equal(share.snapshot.customer.remainingLoan, 1500);
+  assert.equal(share.snapshot.customer.bills.length, 5);
+  assert.equal(share.snapshot.customer.bills[1].loanAdjustment, 100);
+  assert.equal(share.snapshot.dateRange.end, '2026-01-20');
+  assert.equal(share.snapshot.storeInfo.name, 'Original Shop');
+  assert.equal(share.snapshot.printerSettings.header, 'Original Header');
+  assert.equal(share.snapshot.statementDate, new Date('2026-12-25T09:00:00Z').toLocaleDateString('en-PK'));
+  assert.equal(share.message, loanStatementMessage({ ...share.snapshot, t: tr, now: new Date('2026-12-25T09:00:00Z') }));
+});
+
+test('detailed WhatsApp statements include only visible ledger rows and translate Urdu payment/loan labels', () => {
+  const ur = JSON.parse(readFileSync(new URL('../src/locales/ur/loans.json', import.meta.url)));
+  const account = { remainingLoan: 75, bills: [
+    { id: 'deleted-private', date: '2026-01-10', type: 'Payment', paid: 999, deletedAt: 'now', notes: 'deleted-audit-note' },
+    { id: 'bill', date: '2026-01-10', billNumber: 55, total: 110, remaining: 75, corrections: [{ reason: 'private-correction' }], transferHistory: [{ note: 'private-transfer' }] }
+  ] };
+  const text = loanStatementMessage({ customer: account, storeInfo: { name: 'Shop' }, dateRange: { start: '2026-01-10', end: '2026-01-10' }, t: key => ur[key] || key });
+  assert.match(text, /بل پر وصولی/);
+  assert.match(text, /55/);
+  assert.match(text, /75/);
+  assert.doesNotMatch(text, /deleted-audit-note|private-correction|private-transfer|999/);
 });
 
 test('thermal statement markup omits out-of-range entries and balance-only markup omits every history section', async t => {
